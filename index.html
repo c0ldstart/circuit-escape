@@ -2,719 +2,237 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escape the Circuit</title>
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #0f1115;
-  --panel: #171a21;
-  --panel-2: #1e222b;
-  --line: #2a2f3a;
-  --text: #e7e9ee;
-  --muted: #8b93a1;
-  --accent: #6ee7b7;
-  --win: #4ade80;
-  --warn: #facc15;
-  --off: #94a3b8;
-  --burn: #f87171;
-  --radius: 14px;
-}
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; background:
-    radial-gradient(1200px 600px at 80% -10%, #1b2a2a 0%, transparent 60%),
-    var(--bg);
-  color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.45;
-}
-.app { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
-
-/* ---------- sidebar ---------- */
-aside {
-  background: var(--panel); border-right: 1px solid var(--line);
-  padding: 1.25rem 1rem; position: sticky; top: 0; height: 100vh; overflow: auto;
-}
-.brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-  background: #0b2b22; color: var(--accent); font-weight: 700; border: 1px solid #1f5b49;
-}
-.brand h1 { font-size: 1.05rem; margin: 0; letter-spacing: .2px; }
-.brand small { color: var(--muted); display: block; font-size: .78rem; }
-
-.progress { margin: .25rem 0 1rem; }
-.progress-top { display: flex; justify-content: space-between; color: var(--muted); font-size: .82rem; margin-bottom: .4rem; }
-.bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
-.bar > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #6ee7b7); transition: width .4s ease; }
-
-#levels { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-#levels button {
-  width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left;
-  background: transparent; border: 1px solid transparent; color: inherit;
-  padding: .45rem .55rem; border-radius: 10px; font: inherit; cursor: pointer;
-}
-#levels button:hover:not(:disabled) { background: var(--panel-2); }
-#levels button[aria-current="true"] { background: var(--panel-2); border-color: var(--accent); }
-#levels button:disabled { opacity: .38; cursor: not-allowed; }
-.dot {
-  flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  font-size: .72rem; border: 1px solid var(--line); color: var(--muted); background: var(--bg);
-}
-.dot.solved { background: #0b2b22; border-color: #1f5b49; color: var(--win); }
-.dot.current { border-color: var(--accent); color: var(--accent); }
-.lvl-name { flex: 1; font-size: .92rem; }
-
-/* ---------- main ---------- */
-main { padding: 2rem clamp(1rem, 3vw, 2.5rem); max-width: 860px; width: 100%; }
-.chip {
-  display: inline-flex; gap: .4rem; align-items: center; font-size: .78rem; color: var(--muted);
-  padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 99px; background: var(--panel);
-}
-h2.title { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: .75rem 0 .35rem; letter-spacing: -.01em; }
-.story { color: var(--muted); margin: 0 0 1.25rem; max-width: 62ch; }
-
-.card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1.1rem; margin-bottom: 1rem;
-}
-.card-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .6rem; }
-
-.schematic {
-  display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;
-}
-pre.diagram {
-  margin: 0; background: #0c0e12; border: 1px dashed #2a2f3a; border-radius: 10px;
-  padding: .9rem 1rem; overflow: auto; color: #cbd5e1;
-  font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.lamp {
-  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
-  background: #1f232b; border: 2px solid var(--line); color: var(--muted);
-  font-size: .72rem; text-align: center; transition: box-shadow .3s ease, background .3s ease, border-color .3s ease;
-}
-.lamp span { display: block; font-size: 1.4rem; line-height: 1; }
-.lamp.on { background: radial-gradient(circle, #fde68a 0%, #facc15 45%, #78350f 100%); border-color: #fde68a; color: #1c1917; box-shadow: 0 0 40px 6px rgba(250, 204, 21, .45); }
-.lamp.dead { background: #2a1111; border-color: var(--burn); color: var(--burn); }
-
-.controls { display: grid; gap: .9rem; }
-.control { display: grid; gap: .4rem; }
-.control > .label { font-size: .85rem; color: var(--muted); }
-.choices { display: flex; flex-wrap: wrap; gap: .45rem; }
-.choice {
-  font: inherit; padding: .5rem .85rem; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
-  font-variant-numeric: tabular-nums; transition: transform .08s ease, border-color .15s ease, background .15s ease;
-}
-.choice:hover { border-color: #3d4452; }
-.choice:active { transform: translateY(1px); }
-.choice[aria-checked="true"] { background: #0b2b22; border-color: var(--accent); color: #d1fae5; }
-.switch {
-  display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; user-select: none;
-  padding: .45rem .7rem; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line);
-  width: fit-content;
-}
-.switch input { position: absolute; opacity: 0; pointer-events: none; }
-.track {
-  width: 42px; height: 24px; border-radius: 99px; background: #2b303b; position: relative; transition: background .2s ease;
-}
-.track::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
-  background: #cbd5e1; transition: transform .2s ease;
-}
-.switch input:checked + .track { background: #0f5a43; }
-.switch input:checked + .track::after { transform: translateX(18px); background: var(--win); }
-.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
-.slider-row { display: flex; align-items: center; gap: .8rem; }
-input[type="range"] { accent-color: var(--accent); width: min(320px, 100%); }
-.slider-val { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.5rem; }
-
-.result {
-  display: grid; grid-template-columns: auto 1fr; gap: .9rem; align-items: start;
-  padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--panel);
-  border: 1px solid var(--line); border-left: 4px solid var(--off);
-}
-.result.win { border-left-color: var(--win); }
-.result.warn { border-left-color: var(--warn); }
-.result.off { border-left-color: var(--off); }
-.result.burn { border-left-color: var(--burn); }
-.badge {
-  font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  padding: .3rem .55rem; border-radius: 8px; white-space: nowrap; margin-top: .1rem;
-  background: #232832; color: var(--off);
-}
-.result.win .badge { background: #0b2b22; color: var(--win); }
-.result.warn .badge { background: #2d2508; color: var(--warn); }
-.result.burn .badge { background: #2a1111; color: var(--burn); }
-.result-msg { margin: 0; font-size: 1rem; }
-.extra { display: block; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .2rem; font-size: .9rem; }
-.result.win { animation: pop .45s ease; }
-@keyframes pop { 0% { transform: scale(.98); } 60% { transform: scale(1.01); } 100% { transform: scale(1); } }
-
-.hint {
-  margin: 0 0 1rem; padding: .8rem 1rem; border-radius: var(--radius);
-  background: #1c1a10; border: 1px solid #4a4214; color: #fde68a;
-}
-.result.idle { border-left-color: var(--line); }
-.result.idle .badge { background: #232832; color: var(--muted); }
-.actions { display: flex; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; }
-button.btn {
-  font: inherit; padding: .6rem 1rem; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
-}
-button.btn:hover { border-color: #3d4452; }
-button.btn.primary { background: var(--accent); color: #0b2b22; border-color: var(--accent); font-weight: 600; }
-button.btn.primary:hover { filter: brightness(1.05); }
-button.btn[hidden] { display: none; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-@media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; }
-  aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  #levels { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .schematic { grid-template-columns: 1fr; }
-  .lamp { justify-self: start; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-</style>
+<script src="./support.js"></script>
 </head>
 <body>
-<div class="app">
-  <aside>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body { margin: 0; }
+.lab { --accent: #0e7c66; min-height: 100vh; color: #1c2320; background: #f6f6f3; font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif; }
+.lab * { box-sizing: border-box; }
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.disp { font-family: 'Chakra Petch', system-ui, sans-serif; margin: 0; }
+.label { font: 500 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #66716b; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: #fff; border-bottom: 1px solid #dcdfd9; position: sticky; top: 0; z-index: 2; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { font-size: 18px; font-weight: 700; }
+.brand p { margin: 0; font-size: 13px; color: #66716b; }
+.progress { display: flex; align-items: center; gap: 10px; font: 13px 'IBM Plex Mono', monospace; color: #66716b; }
+
+/* layout */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+.rail { border-right: 1px solid #dcdfd9; background: #fff; padding: 20px 12px; display: grid; align-content: start; gap: 2px; }
+.rail .label { padding: 0 10px 10px; }
+.item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #33403a; }
+.item .n { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 11px 'IBM Plex Mono', monospace; border: 1px solid #c9cfc9; color: #66716b; }
+.item.done .n { background: var(--accent); border-color: var(--accent); color: #fff; }
+.item.cur { background: #eef5f2; color: #0a3d31; font-weight: 600; }
+.item.cur .n { border-color: var(--accent); color: var(--accent); }
+.item.locked { color: #9aa39d; }
+.more { padding: 10px 10px 0; font-size: 13px; color: #66716b; }
+
+.stage { padding: 28px clamp(16px, 3vw, 40px) 40px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.crumb { display: flex; gap: 10px; align-items: center; }
+h2.title { font-size: clamp(28px, 4vw, 38px); font-weight: 700; line-height: 1.1; margin: 8px 0 4px; }
+.story { margin: 0; color: #4a5751; max-width: 60ch; }
+
+/* panels */
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+.panel { background: #fff; border: 1px solid #dcdfd9; border-radius: 10px; padding: 18px; }
+.panel-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.panel-h h3 { margin: 0; }
+
+.schem { display: block; width: 100%; height: auto; }
+.lamp { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.bulb { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #e3f1ec; }
+.lamp small { display: block; color: #66716b; }
+
+.readout { font: 600 52px/1 'IBM Plex Mono', monospace; color: #0a3d31; letter-spacing: -.02em; }
+.readout span { font-size: 17px; color: #66716b; margin-left: 6px; }
+.gauge { position: relative; margin-top: 20px; height: 12px; border-radius: 6px; background: #eceee9; overflow: hidden; }
+.gauge .safe { position: absolute; top: 0; bottom: 0; left: 16.7%; width: 50%; background: #cfe7df; }
+.gauge .needle { position: absolute; top: -3px; bottom: -3px; left: 21%; width: 2px; background: #0a3d31; transition: left .3s ease; }
+.scale { display: flex; justify-content: space-between; margin-top: 6px; font: 11px 'IBM Plex Mono', monospace; color: #66716b; }
+.note { margin: 14px 0 0; font-size: 13px; color: #66716b; }
+
+/* parts */
+.sub { margin: 0 0 8px; font-size: 13px; color: #4a5751; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice { position: relative; display: grid; justify-items: center; gap: 8px; cursor: pointer; padding: 10px 12px; min-width: 120px; border: 1px solid #dcdfd9; border-radius: 8px; background: #fff; transition: border-color .15s; }
+.choice:hover { border-color: #aab5ae; }
+.choice input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.choice input:focus-visible ~ .body { outline: 2px solid var(--accent); outline-offset: 3px; }
+.choice input:checked ~ .body { box-shadow: 0 0 0 2px var(--accent); }
+.choice input:checked ~ .val { color: #0a3d31; font-weight: 600; }
+.choice:has(input:checked) { border-color: var(--accent); }
+.body { width: 84px; height: 24px; border-radius: 6px; background: #dcb98a; display: flex; justify-content: space-around; align-items: center; padding: 0 8px; }
+.body i { display: block; width: 6px; height: 100%; }
+.val { font: 14px 'IBM Plex Mono', monospace; color: #33403a; }
+
+.switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 12px; border: 1px solid #dcdfd9; border-radius: 8px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.switch input:focus-visible ~ .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+.track { position: relative; width: 44px; height: 24px; border-radius: 99px; background: #c9cfc9; transition: background .15s; }
+.track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked ~ .track { background: var(--accent); }
+.switch input:checked ~ .track::after { transform: translateX(20px); }
+.switch input:checked ~ .tl { color: #0a3d31; font-weight: 600; }
+.tl { font: 13px 'IBM Plex Mono', monospace; color: #66716b; }
+
+/* result + actions */
+.result { display: flex; gap: 14px; align-items: baseline; padding: 16px 18px; border: 1px solid #dcdfd9; border-radius: 10px; background: #fff; }
+.status { font: 600 12px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .08em; color: #0a5a48; }
+.result p { margin: 0; font-size: 16px; }
+.result small { display: block; margin-top: 2px; font: 13px 'IBM Plex Mono', monospace; color: #66716b; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font: 600 14px 'IBM Plex Sans', sans-serif; padding: 11px 18px; border-radius: 8px; border: 1px solid #c9cfc9; background: #fff; color: #1c2320; cursor: pointer; transition: background .15s, border-color .15s, transform .08s; }
+.btn:hover { border-color: #8a958e; }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #0a6654; border-color: #0a6654; }
+.btn.next { background: #1c2320; border-color: #1c2320; color: #fff; }
+.hint { padding: 12px 14px; border-radius: 8px; background: #fbf6e6; border: 1px solid #ecdca4; font-size: 14px; color: #5b4a12; }
+
+@media (max-width: 900px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: 1fr; }
+  .rail { border-right: none; border-bottom: 1px solid #dcdfd9; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .more { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</helmet>
+
+<div class="lab" style="--accent: {{accent}};">
+  <header class="top">
     <div class="brand">
-      <div class="brand-mark">⚡</div>
-      <div><h1>Escape the Circuit</h1><small>Repair the circuit, open the door</small></div>
+      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Escape the Circuit logo">
+        <rect width="40" height="40" rx="9" fill="#1c2320"/>
+        <path d="M20 8a7 7 0 0 0-3.6 13L15.5 31h9l-.9-10A7 7 0 0 0 20 8Z" fill="{{accent}}"/>
+        <circle cx="20" cy="15" r="2.4" fill="#1c2320"/>
+        <path d="M9 34h3l1.5-2.5 2 5 2-5 1.5 2.5h5" fill="none" stroke="#f6f6f3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1 class="disp">Escape the Circuit</h1>
+        <p>Repair the board. Open the door.</p>
+      </div>
     </div>
     <div class="progress">
-      <div class="progress-top"><span>Progress</span><span id="progress-text">0 / 20</span></div>
-      <div class="bar"><span id="progress-bar"></span></div>
+      <svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true">
+        <path d="M6 1h8M7 1v7L1 21a2 2 0 0 0 1.8 3h14.4A2 2 0 0 0 19 21L13 8V1" fill="none" stroke="#1c2320" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M2.8 15h14.4L19 21a2 2 0 0 1-1.8 3H2.8A2 2 0 0 1 1 21Z" fill="{{accent}}"/>
+      </svg>
+      <span>3 / 20</span>
     </div>
-    <ol id="levels"></ol>
-  </aside>
+  </header>
 
-  <main>
-    <span class="chip" id="chip"></span>
-    <h2 class="title" id="title"></h2>
-    <p class="story" id="story"></p>
+  <div class="shell">
+    <nav class="rail" aria-label="Levels">
+      <div class="label">Levels</div>
+      <div class="item done"><span class="n">1</span>Lights On</div>
+      <div class="item done"><span class="n">2</span>Dim Lamp</div>
+      <div class="item cur" aria-current="step"><span class="n">3</span>Current Limit</div>
+      <div class="item"><span class="n">4</span>Two Switches</div>
+      <div class="item locked"><span class="n">5</span>Either Way</div>
+      <div class="item locked"><span class="n">6</span>Three Switches</div>
+      <div class="more">14 more, locked</div>
+    </nav>
 
-    <section class="card">
-      <p class="card-title">Schematic</p>
-      <div class="schematic">
-        <pre class="diagram" id="diagram"></pre>
-        <div class="lamp" id="lamp" aria-hidden="true"><div><span id="lamp-icon">○</span>door</div></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <p class="card-title">Your settings</p>
-      <div class="controls" id="controls"></div>
-    </section>
-
-    <div class="result" id="result" role="status" aria-live="polite">
-      <span class="badge" id="badge">Waiting</span>
+    <main class="stage">
       <div>
-        <p class="result-msg" id="result-msg"></p>
-        <span class="extra" id="result-extra"></span>
+        <div class="crumb"><span class="label">Level 3 of 20</span></div>
+        <h2 class="title disp">Current Limit</h2>
+        <p class="story">A 3.3 V sensor board drives an LED. Pick a resistor that keeps the current in the safe window.</p>
       </div>
-    </div>
 
-    <div class="hint" id="hint-box" hidden></div>
+      <div class="grid2">
+        <section class="panel" aria-labelledby="sch-h">
+          <div class="panel-h"><h3 id="sch-h" class="label">Schematic</h3><span class="label">V1 · R1 · D1</span></div>
+          <svg class="schem" viewBox="0 0 520 190" role="img" aria-label="A 3.3 volt supply, a resistor and an LED in a loop, with the door at the right">
+            <defs>
+              <pattern id="holes" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.4" fill="#d3d8d2"/></pattern>
+              <linearGradient id="resBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eacb9c"/><stop offset="1" stop-color="#c9a470"/></linearGradient>
+            </defs>
+            <rect x="6" y="6" width="508" height="178" rx="8" fill="url(#holes)" stroke="#dcdfd9"/>
+            <path d="M60 40 H190 M246 40 H300 M340 40 H470 V140 H60 V106 M60 74 V40" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="50" y1="80" x2="70" y2="80" stroke="#1c2320" stroke-width="3"/>
+            <line x1="56" y1="92" x2="64" y2="92" stroke="#1c2320" stroke-width="3"/>
+            <text x="22" y="96" fill="#4a5751" font-family="IBM Plex Mono, monospace" font-size="12">3.3 V</text>
+            <rect x="190" y="30" width="56" height="20" rx="6" fill="url(#resBody)" stroke="#9a7a4c"/>
+            <rect x="200" y="30" width="5" height="20" fill="#c81e1e"/><rect x="212" y="30" width="5" height="20" fill="#c81e1e"/><rect x="224" y="30" width="5" height="20" fill="#7a4a1f"/>
+            <text x="218" y="68" text-anchor="middle" fill="#4a5751" font-family="IBM Plex Mono, monospace" font-size="12">R1 220 Ω</text>
+            <path d="M300 28 L300 52 L320 40 Z" fill="{{accent}}"/>
+            <line x1="322" y1="28" x2="322" y2="52" stroke="#1c2320" stroke-width="2"/>
+            <text x="310" y="68" text-anchor="middle" fill="#4a5751" font-family="IBM Plex Mono, monospace" font-size="12">D1</text>
+            <rect x="478" y="70" width="34" height="58" rx="3" fill="#fff" stroke="{{accent}}" stroke-width="1.5"/>
+            <text x="495" y="64" text-anchor="middle" fill="#4a5751" font-family="IBM Plex Mono, monospace" font-size="11">door</text>
+          </svg>
+          <div class="lamp">
+            <div class="bulb" aria-hidden="true"></div>
+            <div><strong>Door LED on</strong><small>The door has power.</small></div>
+          </div>
+        </section>
 
-    <div class="actions">
-      <button class="btn primary" id="check">Check circuit</button>
-      <button class="btn" id="hint-btn">Hint</button>
-      <button class="btn" id="reset">Reset</button>
-      <button class="btn" id="next" hidden>Next level →</button>
-    </div>
-  </main>
+        <section class="panel" aria-labelledby="meter-h">
+          <div class="panel-h"><h3 id="meter-h" class="label">Current</h3><span class="label">DC</span></div>
+          <div class="readout" aria-live="polite">6.4<span>mA</span></div>
+          <div class="gauge" aria-hidden="true"><div class="safe"></div><div class="needle"></div></div>
+          <div class="scale" aria-hidden="true"><span>0</span><span>5</span><span>20</span><span>30</span></div>
+          <p class="note">Safe window 5 to 20 mA. Above 30 mA the LED fails.</p>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="ctl-h">
+        <div class="panel-h"><h3 id="ctl-h" class="label">Parts</h3></div>
+        <p class="sub" id="res-h">Series resistor</p>
+        <div class="choices" role="radiogroup" aria-labelledby="res-h">
+          <label class="choice"><input type="radio" name="r" value="47"><span class="body"><i style="background:#f2c40f"></i><i style="background:#7c4dd6"></i><i style="background:#111"></i></span><span class="val">47 Ω</span></label>
+          <label class="choice"><input type="radio" name="r" value="100"><span class="body"><i style="background:#7a4a1f"></i><i style="background:#111"></i><i style="background:#7a4a1f"></i></span><span class="val">100 Ω</span></label>
+          <label class="choice"><input type="radio" name="r" value="220" checked><span class="body"><i style="background:#c81e1e"></i><i style="background:#c81e1e"></i><i style="background:#7a4a1f"></i></span><span class="val">220 Ω</span></label>
+          <label class="choice"><input type="radio" name="r" value="1000"><span class="body"><i style="background:#7a4a1f"></i><i style="background:#111"></i><i style="background:#c81e1e"></i></span><span class="val">1 kΩ</span></label>
+        </div>
+        <p class="sub" style="margin-top: 18px">Supply</p>
+        <label class="switch">
+          <input type="checkbox" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span class="tl">Closed</span>
+        </label>
+      </section>
+
+      <section class="result" aria-live="polite">
+        <span class="status">Solved</span>
+        <div>
+          <p>Lit and safe. The door opens.</p>
+          <small>6.4 mA through the LED</small>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary" type="button">Check circuit</button>
+        <button class="btn" type="button">Hint</button>
+        <button class="btn" type="button">Reset</button>
+        <button class="btn next" type="button">Next level</button>
+      </div>
+      <div class="hint" hidden>The LED takes 1.9 V, so the resistor sees 1.4 V. Keep the current under 20 mA.</div>
+    </main>
+  </div>
 </div>
-
-<script>
-const KEY = 'circuit-escape-unlocked';
-const SOLVED_KEY = 'circuit-escape-solved';
-const EPS = 1e-9;
-
-// ---------- helpers ----------
-const ohm  = r => r >= 1000 ? `${r / 1000} kΩ` : `${r} Ω`;
-const kohm = r => `${r} kΩ`;
-const ufd  = c => `${c} µF`;
-const amp  = a => `${a} A`;
-const ge = (x, n) => x >= n - EPS;
-
-const R = {
-  win:  (msg, extra) => ({ state: 'win',  msg, extra }),
-  off:  (msg, extra) => ({ state: 'off',  msg, extra }),
-  warn: (msg, extra) => ({ state: 'warn', msg, extra }),
-  burn: (msg, extra) => ({ state: 'burn', msg, extra }),
-};
-
-// LED: I = (Vsupply - Vforward) / R. Safe window 5–20 mA, burns at 30 mA.
-const ledMa = (vs, vf, r) => Math.max(0, vs - vf) / r * 1000;
-function ledResult(mA) {
-  const extra = `${mA.toFixed(1)} mA`;
-  if (ge(mA, 30))     return R.burn('Burned out. Too much current.', extra);
-  if (mA > 20 + EPS)  return R.warn('Too bright. Try a bigger resistor.', extra);
-  if (mA < 5 - EPS)   return R.warn('Too dim. Try a smaller resistor.', extra);
-  return R.win('Lit and safe. The door opens!', extra);
-}
-
-// ---------- 20 levels ----------
-const LEVELS = [
-{
-  title: 'Lights On',
-  story: 'The door’s LED burned out because it had no resistor. Pick one to save it.',
-  diagram: '9 V ──[ R ]──▶|── LED ── door',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [10, 100, 220, 470, 1000], fmt: ohm, def: 220 }],
-  check: v => ledResult(ledMa(9, 2, v.r)),
-},
-{
-  title: 'Dim Lamp',
-  story: 'A 5 V lamp runs on an LED. Choose the resistor that lights it safely.',
-  diagram: '5 V ──[ R ]──▶|── LED',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [10, 47, 100, 220, 470], fmt: ohm, def: 47 }],
-  check: v => ledResult(ledMa(5, 2, v.r)),
-},
-{
-  title: 'Current Limit',
-  story: 'A 3.3 V sensor board drives an LED. Pick a resistor that protects it.',
-  diagram: '3.3 V ──[ R ]──▶|── LED',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [47, 100, 220, 1000], fmt: ohm, def: 47 }],
-  check: v => ledResult(ledMa(3.3, 1.9, v.r)),
-},
-{
-  title: 'Two Switches',
-  story: 'The door needs both switches closed to open.',
-  diagram: '9 V ── [ A ] ── [ B ] ── door ── 0 V',
-  controls: [
-    { id: 'a', type: 'toggle', label: 'Switch A' },
-    { id: 'b', type: 'toggle', label: 'Switch B' },
-  ],
-  check: v => (v.a && v.b)
-    ? R.win('The door opens. Both switches are closed.')
-    : R.off('The door stays shut. Both switches must be closed.'),
-},
-{
-  title: 'Either Way',
-  story: 'Either switch alone should open the door.',
-  diagram: '9 V ──┬── [ A ] ──┬── door ── 0 V\n      └── [ B ] ──┘',
-  controls: [
-    { id: 'a', type: 'toggle', label: 'Switch A' },
-    { id: 'b', type: 'toggle', label: 'Switch B' },
-  ],
-  check: v => (v.a || v.b)
-    ? R.win('One closed switch is enough. The door opens.')
-    : R.off('Both switches are open. The door stays shut.'),
-},
-{
-  title: 'Three Switches',
-  story: 'The safe needs all three switches closed.',
-  diagram: '9 V ── [ A ] ── [ B ] ── [ C ] ── safe ── 0 V',
-  controls: [
-    { id: 'a', type: 'toggle', label: 'Switch A' },
-    { id: 'b', type: 'toggle', label: 'Switch B' },
-    { id: 'c', type: 'toggle', label: 'Switch C' },
-  ],
-  check: v => (v.a && v.b && v.c)
-    ? R.win('All three are closed. The safe opens.')
-    : R.off('Still locked. All three switches must be closed.'),
-},
-{
-  title: 'Battery Stack',
-  story: 'The motor needs between 4.5 and 5.5 V to turn the door. Stack batteries in series to reach it.',
-  diagram: '[1.5 V]──[1.5 V]──…──[ motor ]── 0 V',
-  controls: [{ id: 'n', type: 'select', label: 'Batteries', options: [1, 2, 3, 4], fmt: n => `${n} × 1.5 V`, def: 1 }],
-  check: v => {
-    const V = 1.5 * v.n;
-    const extra = `${V} V`;
-    if (V < 4.5 - EPS) return R.warn('Not enough voltage. The motor won’t turn.', extra);
-    if (V > 5.5 + EPS) return R.burn('Too much voltage. The motor overheats.', extra);
-    return R.win('The motor turns and the door opens.', extra);
-  },
-},
-{
-  title: 'Motor Speed',
-  story: 'The 30 Ω motor needs 0.1 to 0.2 A to open the door at full speed. Add a series resistor to control the current.',
-  diagram: '9 V ──[ R ]──[ 30 Ω motor ]── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [0, 10, 30, 60, 100], fmt: ohm, def: 0 }],
-  check: v => {
-    const I = 9 / (30 + v.r);
-    const extra = `${I.toFixed(3)} A`;
-    if (ge(I, 0.25))      return R.burn('The motor stalls and overheats.', extra);
-    if (I > 0.2 + EPS)    return R.warn('Too much current. Add more resistance.', extra);
-    if (I < 0.1 - EPS)    return R.warn('Too slow. The door barely moves.', extra);
-    return R.win('The motor runs at a safe speed.', extra);
-  },
-},
-{
-  title: 'Voltage Divider',
-  story: 'The sensor needs 3 to 4 V. The 10 kΩ resistor and R2 split the 9 V supply, and the sensor reads across R2.',
-  diagram: '9 V ──[ 10 kΩ ]──┬── output\n                 │\n                [ R2 ]\n                 │\n                0 V',
-  controls: [{ id: 'r2', type: 'select', label: 'R2', options: [1, 4.7, 6.8, 10, 22], fmt: kohm, def: 1 }],
-  check: v => {
-    const vout = 9 * v.r2 / (10 + v.r2);
-    const extra = `${vout.toFixed(2)} V`;
-    if (vout < 3 - EPS) return R.warn('Output too low.', extra);
-    if (vout > 4 + EPS) return R.warn('Output too high.', extra);
-    return R.win('The sensor gets the right voltage.', extra);
-  },
-},
-{
-  title: 'Fuse Choice',
-  story: 'The load normally draws 0.4 A, and the wire is rated for 0.8 A. Pick a fuse that survives normal use but protects the wire.',
-  diagram: '9 V ──[ fuse ]──[ load ]── 0 V',
-  controls: [{ id: 'f', type: 'select', label: 'Fuse', options: [0.25, 0.5, 1, 5], fmt: amp, def: 0.25 }],
-  check: v => {
-    if (v.f <= 0.4 + EPS) return R.burn('Blows the moment the power is on.', amp(v.f));
-    if (v.f > 0.8 + EPS)  return R.warn('This fuse won’t protect the wire.', amp(v.f));
-    return R.win('The fuse survives normal use and protects the wire.', amp(v.f));
-  },
-},
-{
-  title: 'Hidden Short',
-  story: 'One wire bypasses the LED and shorts the battery. Cut the right wire.',
-  diagram: '9 V ─┬─ A: LED ───┬── 0 V\n      ├─ B: bypass ┤  ← the short\n      └─ C: switch ──┘',
-  controls: [{
-    id: 'cut', type: 'select', label: 'Cut wire',
-    options: ['A', 'B', 'C'],
-    fmt: k => ({ A: 'A: LED wire', B: 'B: bypass wire', C: 'C: switch wire' })[k],
-    def: 'A',
-  }],
-  check: v => v.cut === 'B'
-    ? R.win('Short cut. The circuit works.')
-    : R.burn('Still shorted. The battery overheats.'),
-},
-{
-  title: 'Reverse Polarity',
-  story: 'The LED is dark. Check which way it faces.',
-  diagram: '9 V ──[ 220 Ω ]──▶|── 0 V\n              LED direction',
-  controls: [{
-    id: 'orient', type: 'select', label: 'LED orientation',
-    options: ['reverse', 'forward'],
-    fmt: k => k === 'forward' ? 'Forward' : 'Reverse',
-    def: 'reverse',
-  }],
-  check: v => v.orient === 'forward'
-    ? R.win('The LED lights up. The door opens!')
-    : R.off('The LED stays dark. It is facing the wrong way.'),
-},
-{
-  title: 'Light at Night',
-  story: 'The door should open only in the dark. Set the light level so the sensor turns the door on at night.',
-  diagram: '[ light sensor ] ──▶ door driver ──▶ door',
-  controls: [{ id: 'light', type: 'slider', label: 'Room light', def: 50 }],
-  check: v => v.light < 30
-    ? R.win('It’s dark, so the sensor opens the door.', `${v.light}% light`)
-    : R.off('Too bright. The sensor keeps the door shut.', `${v.light}% light`),
-},
-{
-  title: 'Porch Timer',
-  story: 'The porch light must stay on for 3 to 4 seconds. Pick R and C. Delay ≈ 0.693 × R × C.',
-  diagram: '9 V ──[ R ]──┬── timer node\n                  │\n                 [ C ]\n                  │\n                 0 V',
-  controls: [
-    { id: 'r', type: 'select', label: 'R', options: [10, 22, 47], fmt: kohm, def: 10 },
-    { id: 'c', type: 'select', label: 'C', options: [100, 220, 470], fmt: ufd, def: 100 },
-  ],
-  check: v => {
-    const t = 0.693 * v.r * v.c / 1000;
-    const extra = `${t.toFixed(2)} s`;
-    if (t < 3 - EPS) return R.off('Too quick. The light turns off too early.', extra);
-    if (t > 4 + EPS) return R.warn('Too slow. The light stays on too long.', extra);
-    return R.win('The porch light stays on for 3 to 4 seconds.', extra);
-  },
-},
-{
-  title: 'Inverter',
-  story: 'The sensor is OFF, so the door should be ON. Pick the gate that flips the signal.',
-  diagram: 'sensor (OFF) ──[ gate ]──▶ door',
-  controls: [{
-    id: 'gate', type: 'select', label: 'Gate',
-    options: ['wire', 'not', 'or'],
-    fmt: k => ({ wire: 'Straight wire', not: 'NOT gate', or: 'OR gate' })[k],
-    def: 'wire',
-  }],
-  check: v => v.gate === 'not'
-    ? R.win('The door opens while the sensor is OFF.')
-    : R.off('The door stays shut. That gate doesn’t flip the signal.'),
-},
-{
-  title: 'Exact Match',
-  story: 'The door opens only when exactly one switch is closed. Pick the gate that matches.',
-  diagram: 'A ──┐\n    [ gate ]──▶ door\nB ──┘',
-  controls: [
-    { id: 'a', type: 'toggle', label: 'Switch A' },
-    { id: 'b', type: 'toggle', label: 'Switch B' },
-    {
-      id: 'gate', type: 'select', label: 'Gate',
-      options: ['and', 'or', 'nand', 'xor'],
-      fmt: k => ({ and: 'AND', or: 'OR', nand: 'NAND', xor: 'XOR' })[k],
-      def: 'and',
-    },
-  ],
-  check: v => {
-    const fns = { and: (a, b) => a && b, or: (a, b) => a || b, nand: (a, b) => !(a && b), xor: (a, b) => a !== b };
-    const out = fns[v.gate](v.a, v.b);
-    const want = v.a !== v.b;
-    const extra = `Output: ${out ? 'ON' : 'OFF'}`;
-    if (v.gate === 'xor') return R.win('XOR matches every switch setting.', extra);
-    if (out === want)     return R.off('This setting works, but not every setting does. Try the others.', extra);
-    return R.off('Wrong for these switches. The door should open only when exactly one is closed.', extra);
-  },
-},
-{
-  title: 'Shared LEDs',
-  story: 'Two identical LEDs share one resistor in parallel, so the current splits between them. Each needs 5 to 20 mA.',
-  diagram: '9 V ──[ R ]──┬──▶|── 0 V\n                 └──▶|── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 470, 1000], fmt: ohm, def: 100 }],
-  check: v => ledResult(ledMa(9, 2, v.r) / 2),
-},
-{
-  title: 'Two LEDs in a Row',
-  story: 'Two LEDs in series use 4 V together. The resistor gets the rest of the 9 V.',
-  diagram: '9 V ──[ R ]──▶|──▶|── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 330, 470, 1000], fmt: ohm, def: 100 }],
-  check: v => ledResult(ledMa(9, 4, v.r)),
-},
-{
-  title: 'Keycard Vault',
-  story: 'The vault opens with keycards A and B together, or with the master key C.',
-  diagram: 'A ──┬── [ AND ] ──┐\nB ──┘               ├── vault\nC ─────────────────┘',
-  controls: [
-    { id: 'a', type: 'toggle', label: 'Keycard A' },
-    { id: 'b', type: 'toggle', label: 'Keycard B' },
-    { id: 'c', type: 'toggle', label: 'Master key C' },
-  ],
-  check: v => ((v.a && v.b) || v.c)
-    ? R.win('The vault opens!')
-    : R.off('Still locked. Use A and B together, or the master key C.'),
-},
-{
-  title: 'Final Power',
-  story: 'Last job. Power the vault LED with a battery stack and resistor that keep it at 5 to 20 mA.',
-  diagram: '[ batteries ]──[ R ]──▶|── 0 V',
-  controls: [
-    { id: 'n', type: 'select', label: 'Batteries', options: [2, 3, 4], fmt: n => `${n} × 1.5 V`, def: 2 },
-    { id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 470, 1000], fmt: ohm, def: 1000 },
-  ],
-  check: v => ledResult(ledMa(1.5 * v.n, 2, v.r)),
-},
-];
-
-// One hint per level, shown only when the player asks for it.
-const HINTS = [
-  'With 9 V on the supply and about 2 V across the LED, the resistor sees 7 V. Aim for 5–20 mA.',
-  'The lamp runs on 5 V, and the LED takes 2 V of that. The resistor gets the rest.',
-  '3.3 V minus the LED’s 1.9 V leaves 1.4 V. Pick a resistor that keeps the current under 20 mA.',
-  'In series, current flows only when every switch is closed.',
-  'In parallel, current flows when any one switch is closed.',
-  'All three have to be closed at the same time.',
-  'Batteries in series add up, 1.5 V each. The motor needs 4.5 to 5.5 V.',
-  'Current is 9 V divided by (30 Ω + the series resistor). Aim for 0.1 to 0.2 A.',
-  'Output = 9 V × R2 ÷ (10 kΩ + R2). You want 3 to 4 V across R2.',
-  'The fuse must be rated above the normal 0.4 A, but no higher than the wire’s 0.8 A.',
-  'Find the wire that connects the battery’s two terminals directly.',
-  'An LED only lights when current flows in the direction of its arrow.',
-  'The door should open when it’s dark. Lower light values mean darker.',
-  'Delay ≈ 0.693 × R (kΩ) × C (µF) ÷ 1000 seconds. Find a pair near 3.5 seconds.',
-  'You need the output ON when the input is OFF. Which gate inverts?',
-  'XOR is ON when the two inputs differ. Check the setting where both switches are closed.',
-  'Two LEDs in parallel split the current, so each gets about half.',
-  'Two LEDs in series use 4 V together. The resistor gets the other 5 V.',
-  'Try A and B together, or C alone.',
-  'Work out n × 1.5 V minus the LED’s 2 V, then divide by the resistor. Check the 5–20 mA window.',
-];
-
-// ---------- state ----------
-const $ = id => document.getElementById(id);
-const TOTAL = LEVELS.length;
-let unlocked = 1;
-let solved = new Set();
-let current = 0;
-let values = {};
-
-try {
-  unlocked = Math.max(1, Number(localStorage.getItem(KEY)) || 1);
-  solved = new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) || '[]'));
-} catch (e) {}
-
-function saveProgress() {
-  try {
-    localStorage.setItem(KEY, String(unlocked));
-    localStorage.setItem(SOLVED_KEY, JSON.stringify([...solved]));
-  } catch (e) {}
-}
-
-function defaults(level) {
-  const v = {};
-  for (const c of level.controls) {
-    v[c.id] = c.def !== undefined ? c.def
-      : c.type === 'toggle' ? false
-      : c.type === 'slider' ? 50
-      : c.options[0];
-  }
-  return v;
-}
-
-// ---------- sidebar ----------
-function buildList() {
-  const ol = $('levels');
-  ol.innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.disabled = i >= unlocked;
-    b.setAttribute('aria-current', i === current ? 'true' : 'false');
-    b.onclick = () => load(i);
-
-    const dot = document.createElement('span');
-    const isSolved = solved.has(i);
-    dot.className = 'dot' + (isSolved ? ' solved' : i === current ? ' current' : '');
-    dot.textContent = isSolved ? '✓' : b.disabled ? '🔒' : String(i + 1);
-
-    const name = document.createElement('span');
-    name.className = 'lvl-name';
-    name.textContent = lv.title;
-
-    b.append(dot, name);
-    li.appendChild(b);
-    ol.appendChild(li);
-  });
-
-  const pct = Math.round((solved.size / TOTAL) * 100);
-  $('progress-bar').style.width = pct + '%';
-  $('progress-text').textContent = `${solved.size} / ${TOTAL}`;
-}
-
-// ---------- level ----------
-function load(i) {
-  current = i;
-  values = defaults(LEVELS[i]);
-  buildList();
-  render();
-}
-
-function render() {
-  const lv = LEVELS[current];
-  $('hint-box').hidden = true;
-  $('chip').textContent = `Level ${current + 1} of ${TOTAL}`;
-  $('title').textContent = lv.title;
-  $('story').textContent = lv.story;
-  $('diagram').textContent = lv.diagram;
-
-  const box = $('controls');
-  box.innerHTML = '';
-  for (const c of lv.controls) {
-    const wrap = document.createElement('div');
-    wrap.className = 'control';
-    const label = document.createElement('div');
-    label.className = 'label';
-    label.textContent = c.label;
-    wrap.appendChild(label);
-
-    if (c.type === 'toggle') {
-      const sw = document.createElement('label');
-      sw.className = 'switch';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.checked = values[c.id];
-      input.onchange = () => { values[c.id] = input.checked; evaluate(); };
-      const track = document.createElement('span');
-      track.className = 'track';
-      const text = document.createElement('span');
-      text.textContent = values[c.id] ? 'Closed' : 'Open';
-      input.addEventListener('change', () => { text.textContent = input.checked ? 'Closed' : 'Open'; });
-      sw.append(input, track, text);
-      wrap.appendChild(sw);
-    } else if (c.type === 'slider') {
-      const row = document.createElement('div');
-      row.className = 'slider-row';
-      const input = document.createElement('input');
-      const out = document.createElement('span');
-      out.className = 'slider-val';
-      input.type = 'range'; input.min = 0; input.max = 100; input.value = values[c.id];
-      out.textContent = `${values[c.id]}%`;
-      input.oninput = () => { values[c.id] = Number(input.value); out.textContent = `${input.value}%`; evaluate(); };
-      row.append(input, out);
-      wrap.appendChild(row);
-    } else {
-      const group = document.createElement('div');
-      group.className = 'choices';
-      group.setAttribute('role', 'radiogroup');
-      group.setAttribute('aria-label', c.label);
-      c.options.forEach((o) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'choice';
-        b.setAttribute('role', 'radio');
-        const selected = o === values[c.id];
-        b.setAttribute('aria-checked', selected ? 'true' : 'false');
-        b.textContent = c.fmt ? c.fmt(o) : String(o);
-        b.onclick = () => {
-          values[c.id] = o;
-          group.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-checked', 'false'));
-          b.setAttribute('aria-checked', 'true');
-          evaluate();
-        };
-        group.appendChild(b);
-      });
-      wrap.appendChild(group);
-    }
-    box.appendChild(wrap);
-  }
-  evaluate();
-}
-
-// Shown after any change, before Check is pressed. Nothing is revealed yet.
-function showIdle() {
-  $('result').className = 'result idle';
-  $('badge').textContent = 'Not checked';
-  $('result-msg').textContent = 'Set your circuit, then press Check.';
-  $('result-extra').textContent = '';
-  $('lamp').className = 'lamp';
-  $('lamp-icon').textContent = '○';
-  $('next').hidden = true;
-}
-
-// Called with show=false on every change; show=true only when Check is pressed.
-function evaluate(show = false) {
-  if (!show) { showIdle(); return; }
-  const r = LEVELS[current].check(values);
-
-  const box = $('result');
-  box.className = 'result ' + r.state;
-  $('badge').textContent = { win: 'Solved', warn: 'Not yet', off: 'Not yet', burn: 'Failed' }[r.state];
-  $('result-msg').textContent = r.msg;
-  $('result-extra').textContent = r.extra || '';
-
-  const lamp = $('lamp');
-  lamp.className = 'lamp' + (r.state === 'win' ? ' on' : r.state === 'burn' ? ' dead' : '');
-  $('lamp-icon').textContent = r.state === 'win' ? '●' : r.state === 'burn' ? '✕' : '○';
-
-  const isLast = current + 1 >= TOTAL;
-  if (r.state === 'win') {
-    let changed = false;
-    if (!solved.has(current)) { solved.add(current); changed = true; }
-    if (current + 2 > unlocked) { unlocked = Math.min(TOTAL, current + 2); changed = true; }
-    if (changed) { saveProgress(); buildList(); }
-    $('next').hidden = isLast;
-  } else {
-    $('next').hidden = true;
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0e7c66","options":["#0e7c66","#b45309","#1d4ed8"]},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#0e7c66' };
   }
 }
-
-$('reset').onclick = () => { values = defaults(LEVELS[current]); render(); };
-$('next').onclick = () => load(current + 1);
-$('check').onclick = () => evaluate(true);
-$('hint-btn').onclick = () => {
-  const box = $('hint-box');
-  box.textContent = '💡 ' + HINTS[current];
-  box.hidden = false;
-};
-
-load(Math.min(unlocked, TOTAL) - 1);
 </script>
 </body>
 </html>
