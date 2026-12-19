@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escape the Circuit</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #14161a; color: #e8e8ea; font-family: system-ui, sans-serif;
+    }
+    main { width: min(640px, 92vw); }
+    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+    p.lead { margin: 0 0 1.5rem; color: #9aa0a6; }
+    svg { width: 100%; height: auto; background: #1c1f24; border-radius: 12px; }
+    .controls { display: flex; gap: .75rem; align-items: center; margin-top: 1.25rem; flex-wrap: wrap; }
+    select, button {
+      font: inherit; padding: .5rem .8rem; border-radius: 8px;
+      border: 1px solid #3a3f47; background: #22262d; color: inherit;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: #6b7280; }
+    #readout { margin-top: 1rem; font-variant-numeric: tabular-nums; line-height: 1.6; }
+    #status { margin-top: .75rem; font-weight: 600; min-height: 1.4em; }
+    .ok { color: #4ade80; } .warn { color: #facc15; } .bad { color: #f87171; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Escape the Circuit</h1>
+  <p class="lead">Level 1: Lights On. The door's LED burned out because it had no resistor. Pick a resistor to save it.</p>
+
+  <svg id="board" viewBox="0 0 600 260" role="img" aria-label="Battery, resistor and LED in a loop">
+    <!-- wires -->
+    <path d="M90 60 H500 V200 H90 Z" fill="none" stroke="#6b7280" stroke-width="4" stroke-linejoin="round"/>
+    <!-- battery (9 V) -->
+    <g transform="translate(90,130)">
+      <line x1="-14" y1="-18" x2="-14" y2="18" stroke="#e8e8ea" stroke-width="4"/>
+      <line x1="14" y1="-9" x2="14" y2="9" stroke="#e8e8ea" stroke-width="4"/>
+      <text x="0" y="40" text-anchor="middle" fill="#9aa0a6" font-size="13">9 V</text>
+    </g>
+    <!-- resistor -->
+    <rect id="res-body" x="250" y="46" width="80" height="28" rx="6" fill="#8b5a2b"/>
+    <text id="res-label" x="290" y="36" text-anchor="middle" fill="#e8e8ea" font-size="13">220 Ω</text>
+    <!-- LED -->
+    <g transform="translate(500,130)">
+      <circle id="led" cx="0" cy="0" r="16" fill="#3f3f46" stroke="#e8e8ea" stroke-width="2"/>
+      <text x="0" y="40" text-anchor="middle" fill="#9aa0a6" font-size="13">LED (door)</text>
+    </g>
+  </svg>
+
+  <div class="controls">
+    <label for="resistor">Resistor:</label>
+    <select id="resistor">
+      <option value="10">10 Ω</option>
+      <option value="100">100 Ω</option>
+      <option value="220" selected>220 Ω</option>
+      <option value="470">470 Ω</option>
+      <option value="1000">1 kΩ</option>
+    </select>
+    <button id="power">Power on</button>
+    <button id="reset">Reset</button>
+  </div>
+
+  <div id="readout"></div>
+  <div id="status"></div>
+</main>
+
+<script>
+  // Simple physics: battery 9 V, LED forward voltage 2.0 V.
+  // Current I = (V_supply - V_forward) / R.
+  // Safe window for this LED: 5 mA to 20 mA. Above 30 mA it burns out.
+  const V_SUPPLY = 9.0;
+  const V_FORWARD = 2.0;
+  const SAFE_MIN_MA = 5;
+  const SAFE_MAX_MA = 20;
+  const BURN_MA = 30;
+
+  const $ = (id) => document.getElementById(id);
+  let burned = false;
+  let solved = false;
+
+  function solve(ohms) {
+    const amps = (V_SUPPLY - V_FORWARD) / ohms;
+    return { mA: amps * 1000 };
+  }
+
+  function render(mA) {
+    const led = $("led");
+    const readout = $("readout");
+    const status = $("status");
+
+    if (burned) {
+      led.setAttribute("fill", "#1f1f1f");
+      readout.textContent = "The LED has burned out. Press Reset and try a different resistor.";
+      status.textContent = "";
+      return;
+    }
+
+    const brightness = Math.min(1, mA / SAFE_MAX_MA);
+    led.setAttribute("fill", `rgba(250, 204, 21, ${0.15 + 0.85 * brightness})`);
+    readout.textContent = `Current: ${mA.toFixed(1)} mA`;
+
+    if (mA >= BURN_MA) {
+      status.className = "bad";
+      status.textContent = "Too much current. The LED burned out.";
+    } else if (mA > SAFE_MAX_MA) {
+      status.className = "warn";
+      status.textContent = "Bright, but above the safe limit. Try a higher resistance.";
+    } else if (mA < SAFE_MIN_MA) {
+      status.className = "warn";
+      status.textContent = "Too dim. The door won't open. Try a lower resistance.";
+    } else {
+      status.className = "ok";
+      status.textContent = "The door opens. You escaped!";
+      solved = true;
+    }
+  }
+
+  function power() {
+    if (burned) return;
+    const ohms = Number($("resistor").value);
+    $("res-label").textContent = ohms >= 1000 ? `${ohms / 1000} kΩ` : `${ohms} Ω`;
+    const { mA } = solve(ohms);
+    if (mA >= BURN_MA) burned = true;
+    render(mA);
+  }
+
+  function reset() {
+    burned = false;
+    solved = false;
+    $("led").setAttribute("fill", "#3f3f46");
+    $("readout").textContent = "";
+    $("status").textContent = "";
+  }
+
+  $("power").addEventListener("click", power);
+  $("reset").addEventListener("click", reset);
+  $("resistor").addEventListener("change", () => {
+    const ohms = Number($("resistor").value);
+    $("res-label").textContent = ohms >= 1000 ? `${ohms / 1000} kΩ` : `${ohms} Ω`;
+  });
+</script>
+</body>
+</html>
