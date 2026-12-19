@@ -1,4 +1,4 @@
-# Escape Circuit
+# Escape the Circuit
 
 A puzzle game where you repair broken circuits to power doors, motors and machines.
 

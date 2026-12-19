@@ -8,8 +8,8 @@ const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.split('<script>')[1].split('</script>')[0];
-// Everything above the engine section is pure level data and helpers.
-const logic = script.split('// ---------- engine ----------')[0];
+// Everything above the state section is pure level data and helpers.
+const logic = script.split('// ---------- state ----------')[0];
 const LEVELS = new Function(logic + '; return LEVELS;')();
 
 const optionsFor = (c) => {
