@@ -6,211 +6,205 @@
 <title>Escape the Circuit</title>
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #0f1115;
-  --panel: #171a21;
-  --panel-2: #1e222b;
-  --line: #2a2f3a;
-  --text: #e7e9ee;
-  --muted: #8b93a1;
-  --accent: #6ee7b7;
-  --win: #4ade80;
-  --warn: #facc15;
-  --off: #94a3b8;
-  --burn: #f87171;
-  --radius: 14px;
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --line: #dcdfd9;
+  --ink: #1c2320;
+  --ink-2: #33403a;
+  --muted: #66716b;
+  --accent: #0e7c66;
+  --accent-deep: #0a3d31;
+  --accent-soft: #eef5f2;
+  --safe: #cfe7df;
+  --warn: #b45309;
+  --warn-soft: #fbf6e6;
+  --burn: #b42318;
+  --burn-soft: #fdecea;
+  --radius: 10px;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; background:
-    radial-gradient(1200px 600px at 80% -10%, #1b2a2a 0%, transparent 60%),
-    var(--bg);
-  color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.45;
-}
-.app { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 'IBM Plex Sans', system-ui, sans-serif; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
 
-/* ---------- sidebar ---------- */
-aside {
-  background: var(--panel); border-right: 1px solid var(--line);
-  padding: 1.25rem 1rem; position: sticky; top: 0; height: 100vh; overflow: auto;
-}
-.brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-  background: #0b2b22; color: var(--accent); font-weight: 700; border: 1px solid #1f5b49;
-}
-.brand h1 { font-size: 1.05rem; margin: 0; letter-spacing: .2px; }
-.brand small { color: var(--muted); display: block; font-size: .78rem; }
+.label { font: 500 11px/1 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.disp { font-family: 'Chakra Petch', system-ui, sans-serif; }
 
-.progress { margin: .25rem 0 1rem; }
-.progress-top { display: flex; justify-content: space-between; color: var(--muted); font-size: .82rem; margin-bottom: .4rem; }
-.bar { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
-.bar > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #6ee7b7); transition: width .4s ease; }
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { font: 700 18px/1.2 'Chakra Petch', system-ui, sans-serif; }
+.brand p { font-size: 13px; color: var(--muted); }
+.progress { display: flex; align-items: center; gap: 10px; font: 13px 'IBM Plex Mono', monospace; color: var(--muted); }
+.bar { width: 140px; height: 8px; border-radius: 99px; background: #eceee9; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s ease; }
 
-#levels { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-#levels button {
-  width: 100%; display: flex; align-items: center; gap: .6rem; text-align: left;
-  background: transparent; border: 1px solid transparent; color: inherit;
-  padding: .45rem .55rem; border-radius: 10px; font: inherit; cursor: pointer;
-}
-#levels button:hover:not(:disabled) { background: var(--panel-2); }
-#levels button[aria-current="true"] { background: var(--panel-2); border-color: var(--accent); }
-#levels button:disabled { opacity: .38; cursor: not-allowed; }
-.dot {
-  flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  font-size: .72rem; border: 1px solid var(--line); color: var(--muted); background: var(--bg);
-}
-.dot.solved { background: #0b2b22; border-color: #1f5b49; color: var(--win); }
+/* layout */
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100vh - 70px); }
+aside { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; }
+aside .label { padding: 0 10px 10px; display: block; }
+#levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+#levels button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 0; color: var(--ink-2); padding: 8px 10px; border-radius: 8px; font: inherit; cursor: pointer; }
+#levels button:hover:not(:disabled) { background: #f3f5f2; }
+#levels button[aria-current="true"] { background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; }
+#levels button:disabled { color: #9aa39d; cursor: not-allowed; }
+.dot { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 11px 'IBM Plex Mono', monospace; border: 1px solid #c9cfc9; color: var(--muted); background: var(--surface); }
+.dot.solved { background: var(--accent); border-color: var(--accent); color: #fff; }
 .dot.current { border-color: var(--accent); color: var(--accent); }
-.lvl-name { flex: 1; font-size: .92rem; }
+.lvl-name { flex: 1; }
 
-/* ---------- main ---------- */
-main { padding: 2rem clamp(1rem, 3vw, 2.5rem); max-width: 860px; width: 100%; }
-.chip {
-  display: inline-flex; gap: .4rem; align-items: center; font-size: .78rem; color: var(--muted);
-  padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 99px; background: var(--panel);
-}
-h2.title { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: .75rem 0 .35rem; letter-spacing: -.01em; }
-.story { color: var(--muted); margin: 0 0 1.25rem; max-width: 62ch; }
+main { padding: 28px clamp(16px, 3vw, 40px) 40px; display: grid; gap: 18px; align-content: start; min-width: 0; max-width: 1080px; }
+.chip { font: 500 11px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h2.title { font: 700 clamp(28px, 4vw, 38px)/1.1 'Chakra Petch', system-ui, sans-serif; margin: 8px 0 4px; }
+.story { color: #4a5751; max-width: 60ch; }
 
-.card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1.1rem; margin-bottom: 1rem;
-}
-.card-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .6rem; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.card-title { margin-bottom: 12px; }
 
-.schematic {
-  display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;
-}
-pre.diagram {
-  margin: 0; background: #0c0e12; border: 1px dashed #2a2f3a; border-radius: 10px;
-  padding: .9rem 1rem; overflow: auto; color: #cbd5e1;
-  font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.lamp {
-  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
-  background: #1f232b; border: 2px solid var(--line); color: var(--muted);
-  font-size: .72rem; text-align: center; transition: box-shadow .3s ease, background .3s ease, border-color .3s ease;
-}
-.lamp span { display: block; font-size: 1.4rem; line-height: 1; }
-.lamp.on { background: radial-gradient(circle, #fde68a 0%, #facc15 45%, #78350f 100%); border-color: #fde68a; color: #1c1917; box-shadow: 0 0 40px 6px rgba(250, 204, 21, .45); }
-.lamp.dead { background: #2a1111; border-color: var(--burn); color: var(--burn); }
+pre.diagram { margin: 0; background: #fbfbf9; border: 1px dashed #c9cfc9; border-radius: 8px; padding: 14px; overflow: auto; color: var(--ink-2); font: 14px/1.6 'IBM Plex Mono', ui-monospace, monospace; }
 
-.controls { display: grid; gap: .9rem; }
-.control { display: grid; gap: .4rem; }
-.control > .label { font-size: .85rem; color: var(--muted); }
-.choices { display: flex; flex-wrap: wrap; gap: .45rem; }
-.choice {
-  font: inherit; padding: .5rem .85rem; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
-  font-variant-numeric: tabular-nums; transition: transform .08s ease, border-color .15s ease, background .15s ease;
-}
-.choice:hover { border-color: #3d4452; }
-.choice:active { transform: translateY(1px); }
-.choice[aria-checked="true"] { background: #0b2b22; border-color: var(--accent); color: #d1fae5; }
-.switch {
-  display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; user-select: none;
-  padding: .45rem .7rem; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line);
-  width: fit-content;
-}
-.switch input { position: absolute; opacity: 0; pointer-events: none; }
-.track {
-  width: 42px; height: 24px; border-radius: 99px; background: #2b303b; position: relative; transition: background .2s ease;
-}
-.track::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
-  background: #cbd5e1; transition: transform .2s ease;
-}
-.switch input:checked + .track { background: #0f5a43; }
-.switch input:checked + .track::after { transform: translateX(18px); background: var(--win); }
-.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
-.slider-row { display: flex; align-items: center; gap: .8rem; }
+/* LED: a 5 mm dome with a halo when lit */
+.lamp { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.led { width: 64px; height: 64px; flex: 0 0 auto; display: block; }
+.led .halo { opacity: 0; transition: opacity .3s ease; }
+.led .dome { fill: #9aa69f; transition: fill .3s ease; }
+.lamp.on .halo { opacity: 1; }
+.lamp.on .dome { fill: url(#domeOn); }
+.lamp.dead .dome { fill: #6b1d1d; }
+.lamp-text small { display: block; color: var(--muted); font-size: 13px; }
+
+.readout { font: 600 52px/1 'IBM Plex Mono', monospace; color: var(--accent-deep); letter-spacing: -.02em; }
+.readout span { font-size: 17px; color: var(--muted); margin-left: 6px; }
+.gauge { position: relative; margin-top: 20px; height: 12px; border-radius: 6px; background: #eceee9; overflow: hidden; }
+.gauge .safe { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 50%; background: var(--safe); }
+.gauge .needle { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--accent-deep); transition: left .3s ease; }
+.scale { position: relative; height: 14px; margin-top: 6px; font: 11px 'IBM Plex Mono', monospace; color: var(--muted); }
+.scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.scale span:first-child { transform: none; }
+.note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+/* controls */
+.controls { display: grid; gap: 14px; }
+.control { display: grid; gap: 8px; }
+.control > .label { font-size: 11px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice { font: 14px 'IBM Plex Mono', monospace; color: var(--ink-2); display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; font-variant-numeric: tabular-nums; }
+.choice::before { content: ""; width: 26px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #eacb9c, #c9a470); box-shadow: inset 0 0 0 1px #9a7a4c; }
+.choice:hover { border-color: #aab5ae; }
+.choice[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); color: var(--accent-deep); font-weight: 600; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; width: fit-content; background: var(--surface); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.track { position: relative; width: 44px; height: 24px; border-radius: 99px; background: #c9cfc9; transition: background .15s; }
+.track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(20px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tl { font: 13px 'IBM Plex Mono', monospace; color: var(--muted); }
+.slider-row { display: flex; align-items: center; gap: 12px; }
 input[type="range"] { accent-color: var(--accent); width: min(320px, 100%); }
-.slider-val { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 3.5rem; }
+.slider-val { font: 14px 'IBM Plex Mono', monospace; color: var(--muted); min-width: 3.5rem; }
 
-.result {
-  display: grid; grid-template-columns: auto 1fr; gap: .9rem; align-items: start;
-  padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--panel);
-  border: 1px solid var(--line); border-left: 4px solid var(--off);
-}
-.result.win { border-left-color: var(--win); }
+/* result */
+.result { display: flex; gap: 14px; align-items: baseline; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); border-left: 4px solid #c9cfc9; }
+.result.win { border-left-color: var(--accent); }
 .result.warn { border-left-color: var(--warn); }
-.result.off { border-left-color: var(--off); }
 .result.burn { border-left-color: var(--burn); }
-.badge {
-  font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  padding: .3rem .55rem; border-radius: 8px; white-space: nowrap; margin-top: .1rem;
-  background: #232832; color: var(--off);
-}
-.result.win .badge { background: #0b2b22; color: var(--win); }
-.result.warn .badge { background: #2d2508; color: var(--warn); }
-.result.burn .badge { background: #2a1111; color: var(--burn); }
-.result-msg { margin: 0; font-size: 1rem; }
-.extra { display: block; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .2rem; font-size: .9rem; }
-.result.win { animation: pop .45s ease; }
-@keyframes pop { 0% { transform: scale(.98); } 60% { transform: scale(1.01); } 100% { transform: scale(1); } }
+.badge { font: 600 12px 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .08em; padding: 4px 8px; border-radius: 6px; background: #eceee9; color: var(--muted); white-space: nowrap; }
+.result.win .badge { background: var(--accent-soft); color: var(--accent-deep); }
+.result.warn .badge { background: var(--warn-soft); color: var(--warn); }
+.result.burn .badge { background: var(--burn-soft); color: var(--burn); }
+.result-msg { font-size: 16px; }
+.extra { display: block; margin-top: 2px; font: 13px 'IBM Plex Mono', monospace; color: var(--muted); }
 
-.hint {
-  margin: 0 0 1rem; padding: .8rem 1rem; border-radius: var(--radius);
-  background: #1c1a10; border: 1px solid #4a4214; color: #fde68a;
-}
-.result.idle { border-left-color: var(--line); }
-.result.idle .badge { background: #232832; color: var(--muted); }
-.actions { display: flex; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; }
-button.btn {
-  font: inherit; padding: .6rem 1rem; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
-}
-button.btn:hover { border-color: #3d4452; }
-button.btn.primary { background: var(--accent); color: #0b2b22; border-color: var(--accent); font-weight: 600; }
-button.btn.primary:hover { filter: brightness(1.05); }
-button.btn[hidden] { display: none; }
+.hint { padding: 12px 14px; border-radius: var(--radius); background: var(--warn-soft); border: 1px solid #ecdca4; font-size: 14px; color: #5b4a12; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button.btn { font: 600 14px 'IBM Plex Sans', sans-serif; padding: 11px 18px; border-radius: 8px; border: 1px solid #c9cfc9; background: var(--surface); color: var(--ink); cursor: pointer; transition: border-color .15s, transform .08s; }
+button.btn:hover { border-color: #8a958e; }
+button.btn:active { transform: scale(.98); }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.btn.primary:hover { background: #0a6654; border-color: #0a6654; }
+button.btn.next { background: var(--ink); border-color: var(--ink); color: #fff; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-@media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; }
-  aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
-  #levels { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .schematic { grid-template-columns: 1fr; }
-  .lamp { justify-self: start; }
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  aside { border-right: none; border-bottom: 1px solid var(--line); }
+  #levels { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .grid2 { grid-template-columns: 1fr; }
+  .bar { width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 </style>
 </head>
 <body>
-<div class="app">
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Escape the Circuit logo">
+      <rect width="40" height="40" rx="9" fill="#1c2320"/>
+      <path d="M20 8a7 7 0 0 0-3.6 13L15.5 31h9l-.9-10A7 7 0 0 0 20 8Z" fill="#0e7c66"/>
+      <circle cx="20" cy="15" r="2.4" fill="#1c2320"/>
+      <path d="M9 34h3l1.5-2.5 2 5 2-5 1.5 2.5h5" fill="none" stroke="#f6f6f3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Escape the Circuit</h1>
+      <p>Repair the board. Open the door.</p>
+    </div>
+  </div>
+  <div class="progress">
+    <span class="label">Solved</span>
+    <div class="bar"><span id="progress-bar"></span></div>
+    <span id="progress-text">0 / 20</span>
+  </div>
+</header>
+
+<div class="shell">
   <aside>
-    <div class="brand">
-      <div class="brand-mark">⚡</div>
-      <div><h1>Escape the Circuit</h1><small>Repair the circuit, open the door</small></div>
-    </div>
-    <div class="progress">
-      <div class="progress-top"><span>Progress</span><span id="progress-text">0 / 20</span></div>
-      <div class="bar"><span id="progress-bar"></span></div>
-    </div>
+    <span class="label">Levels</span>
     <ol id="levels"></ol>
   </aside>
 
   <main>
-    <span class="chip" id="chip"></span>
-    <h2 class="title" id="title"></h2>
-    <p class="story" id="story"></p>
+    <div>
+      <span class="chip" id="chip"></span>
+      <h2 class="title disp" id="title"></h2>
+      <p class="story" id="story"></p>
+    </div>
 
-    <section class="card">
-      <p class="card-title">Schematic</p>
-      <div class="schematic">
+    <div class="grid2">
+      <section class="card" aria-labelledby="sch-h">
+        <div class="label card-title" id="sch-h">Schematic</div>
         <pre class="diagram" id="diagram"></pre>
-        <div class="lamp" id="lamp" aria-hidden="true"><div><span id="lamp-icon">○</span>door</div></div>
-      </div>
-    </section>
+        <div class="lamp" id="lamp">
+          <svg class="led" viewBox="0 0 80 80" aria-hidden="true">
+            <defs>
+              <radialGradient id="haloGlow"><stop offset="0.45" stop-color="#0e7c66" stop-opacity="0.45"/><stop offset="1" stop-color="#0e7c66" stop-opacity="0"/></radialGradient>
+              <radialGradient id="domeOn" cx="0.42" cy="0.38" r="0.62"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#0e7c66"/><stop offset="1" stop-color="#063b2e"/></radialGradient>
+            </defs>
+            <circle class="halo" cx="40" cy="40" r="39" fill="url(#haloGlow)"/>
+            <circle cx="40" cy="40" r="25" fill="#2b312e"/>
+            <circle class="dome" cx="40" cy="40" r="22"/>
+            <ellipse cx="33" cy="30" rx="6" ry="3.2" fill="#ffffff" opacity="0.75" transform="rotate(-25 33 30)"/>
+            <path d="M36 62 V75 M44 62 V75" stroke="#b9c2bd" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <div class="lamp-text"><strong>Door LED</strong><small id="lamp-label">Off</small></div>
+        </div>
+      </section>
 
-    <section class="card">
-      <p class="card-title">Your settings</p>
+      <section class="card" aria-labelledby="meter-h">
+        <div class="label card-title" id="meter-h">Current</div>
+        <div class="readout" aria-hidden="true">—</div>
+        <div class="gauge" aria-hidden="true"><div class="safe"></div></div>
+        <div class="scale" aria-hidden="true"><span style="left:0">0</span><span style="left:16.67%">5</span><span style="left:66.67%">20</span><span style="left:100%">30 mA</span></div>
+        <p class="note">Safe window 5 to 20 mA. At 30 mA the LED fails.</p>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="ctl-h">
+      <div class="label card-title" id="ctl-h">Parts</div>
       <div class="controls" id="controls"></div>
     </section>
 
@@ -228,7 +222,7 @@ button.btn[hidden] { display: none; }
       <button class="btn primary" id="check">Check circuit</button>
       <button class="btn" id="hint-btn">Hint</button>
       <button class="btn" id="reset">Reset</button>
-      <button class="btn" id="next" hidden>Next level →</button>
+      <button class="btn next" id="next" hidden>Next level →</button>
     </div>
   </main>
 </div>
@@ -674,7 +668,7 @@ function showIdle() {
   $('result-msg').textContent = 'Set your circuit, then press Check.';
   $('result-extra').textContent = '';
   $('lamp').className = 'lamp';
-  $('lamp-icon').textContent = '○';
+  $('lamp-label').textContent = 'Off';
   $('next').hidden = true;
 }
 
@@ -691,7 +685,7 @@ function evaluate(show = false) {
 
   const lamp = $('lamp');
   lamp.className = 'lamp' + (r.state === 'win' ? ' on' : r.state === 'burn' ? ' dead' : '');
-  $('lamp-icon').textContent = r.state === 'win' ? '●' : r.state === 'burn' ? '✕' : '○';
+  $('lamp-label').textContent = r.state === 'win' ? 'On, door open' : r.state === 'burn' ? 'Burned out' : 'Off';
 
   const isLast = current + 1 >= TOTAL;
   if (r.state === 'win') {
