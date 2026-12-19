@@ -1,146 +1,455 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Escape the Circuit</title>
-  <style>
-    :root { color-scheme: dark; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: #14161a; color: #e8e8ea; font-family: system-ui, sans-serif;
-    }
-    main { width: min(640px, 92vw); }
-    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
-    p.lead { margin: 0 0 1.5rem; color: #9aa0a6; }
-    svg { width: 100%; height: auto; background: #1c1f24; border-radius: 12px; }
-    .controls { display: flex; gap: .75rem; align-items: center; margin-top: 1.25rem; flex-wrap: wrap; }
-    select, button {
-      font: inherit; padding: .5rem .8rem; border-radius: 8px;
-      border: 1px solid #3a3f47; background: #22262d; color: inherit;
-    }
-    button { cursor: pointer; }
-    button:hover { border-color: #6b7280; }
-    #readout { margin-top: 1rem; font-variant-numeric: tabular-nums; line-height: 1.6; }
-    #status { margin-top: .75rem; font-weight: 600; min-height: 1.4em; }
-    .ok { color: #4ade80; } .warn { color: #facc15; } .bad { color: #f87171; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape Circuit</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; grid-template-columns: 260px 1fr;
+  background: #14161a; color: #e8e8ea; font-family: system-ui, sans-serif;
+}
+aside { background: #1b1e23; padding: 1rem; position: sticky; top: 0; max-height: 100vh; overflow: auto; }
+aside h2 { font-size: 1.05rem; margin: .25rem 0 .75rem; }
+#levels { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+#levels button {
+  width: 100%; text-align: left; background: none; border: 1px solid transparent;
+  color: inherit; padding: .4rem .6rem; border-radius: 8px; font: inherit; cursor: pointer;
+}
+#levels button:hover:not(:disabled) { background: #22262d; }
+#levels button[aria-current="true"] { border-color: #4ade80; }
+#levels button:disabled { opacity: .4; cursor: not-allowed; }
+main { padding: 1.5rem; max-width: 720px; width: 100%; }
+h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+.story { color: #9aa0a6; margin: 0 0 1rem; }
+pre { background: #1c1f24; border-radius: 10px; padding: 1rem; overflow: auto; font-size: .95rem; line-height: 1.5; }
+.controls { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 1rem 0; align-items: center; }
+.controls label { display: flex; gap: .5rem; align-items: center; }
+select, button {
+  font: inherit; padding: .45rem .75rem; border-radius: 8px;
+  border: 1px solid #3a3f47; background: #22262d; color: inherit;
+}
+button { cursor: pointer; }
+button:hover { border-color: #6b7280; }
+.result { padding: .9rem 1rem; border-radius: 10px; background: #1c1f24; border-left: 4px solid #6b7280; min-height: 3.5rem; }
+.result.win { border-color: #4ade80; }
+.result.warn { border-color: #facc15; }
+.result.off { border-color: #9aa0a6; }
+.result.burn { border-color: #f87171; }
+.extra { display: block; color: #9aa0a6; font-variant-numeric: tabular-nums; margin-top: .25rem; }
+.row { display: flex; gap: .5rem; margin-top: 1rem; }
+@media (max-width: 720px) {
+  body { grid-template-columns: 1fr; }
+  aside { position: static; max-height: none; }
+}
+</style>
 </head>
 <body>
+<aside>
+  <h2>Escape Circuit</h2>
+  <ol id="levels"></ol>
+</aside>
 <main>
-  <h1>Escape the Circuit</h1>
-  <p class="lead">Level 1: Lights On. The door's LED burned out because it had no resistor. Pick a resistor to save it.</p>
-
-  <svg id="board" viewBox="0 0 600 260" role="img" aria-label="Battery, resistor and LED in a loop">
-    <!-- wires -->
-    <path d="M90 60 H500 V200 H90 Z" fill="none" stroke="#6b7280" stroke-width="4" stroke-linejoin="round"/>
-    <!-- battery (9 V) -->
-    <g transform="translate(90,130)">
-      <line x1="-14" y1="-18" x2="-14" y2="18" stroke="#e8e8ea" stroke-width="4"/>
-      <line x1="14" y1="-9" x2="14" y2="9" stroke="#e8e8ea" stroke-width="4"/>
-      <text x="0" y="40" text-anchor="middle" fill="#9aa0a6" font-size="13">9 V</text>
-    </g>
-    <!-- resistor -->
-    <rect id="res-body" x="250" y="46" width="80" height="28" rx="6" fill="#8b5a2b"/>
-    <text id="res-label" x="290" y="36" text-anchor="middle" fill="#e8e8ea" font-size="13">220 Ω</text>
-    <!-- LED -->
-    <g transform="translate(500,130)">
-      <circle id="led" cx="0" cy="0" r="16" fill="#3f3f46" stroke="#e8e8ea" stroke-width="2"/>
-      <text x="0" y="40" text-anchor="middle" fill="#9aa0a6" font-size="13">LED (door)</text>
-    </g>
-  </svg>
-
-  <div class="controls">
-    <label for="resistor">Resistor:</label>
-    <select id="resistor">
-      <option value="10">10 Ω</option>
-      <option value="100">100 Ω</option>
-      <option value="220" selected>220 Ω</option>
-      <option value="470">470 Ω</option>
-      <option value="1000">1 kΩ</option>
-    </select>
-    <button id="power">Power on</button>
+  <h1 id="title"></h1>
+  <p class="story" id="story"></p>
+  <pre id="diagram"></pre>
+  <div class="controls" id="controls"></div>
+  <div class="result" id="result" role="status" aria-live="polite"></div>
+  <div class="row">
     <button id="reset">Reset</button>
+    <button id="next" hidden>Next level →</button>
   </div>
-
-  <div id="readout"></div>
-  <div id="status"></div>
 </main>
 
 <script>
-  // Simple physics: battery 9 V, LED forward voltage 2.0 V.
-  // Current I = (V_supply - V_forward) / R.
-  // Safe window for this LED: 5 mA to 20 mA. Above 30 mA it burns out.
-  const V_SUPPLY = 9.0;
-  const V_FORWARD = 2.0;
-  const SAFE_MIN_MA = 5;
-  const SAFE_MAX_MA = 20;
-  const BURN_MA = 30;
+const KEY = 'circuit-escape-unlocked';
+const EPS = 1e-9;
 
-  const $ = (id) => document.getElementById(id);
-  let burned = false;
-  let solved = false;
+// ---------- helpers ----------
+const ohm  = r => r >= 1000 ? `${r / 1000} kΩ` : `${r} Ω`;
+const kohm = r => `${r} kΩ`;
+const ufd  = c => `${c} µF`;
+const amp  = a => `${a} A`;
+const ge = (x, n) => x >= n - EPS;
 
-  function solve(ohms) {
-    const amps = (V_SUPPLY - V_FORWARD) / ohms;
-    return { mA: amps * 1000 };
+const R = {
+  win:  (msg, extra) => ({ state: 'win',  msg, extra }),
+  off:  (msg, extra) => ({ state: 'off',  msg, extra }),
+  warn: (msg, extra) => ({ state: 'warn', msg, extra }),
+  burn: (msg, extra) => ({ state: 'burn', msg, extra }),
+};
+
+// LED: I = (Vsupply - Vforward) / R. Safe window 5–20 mA, burns at 30 mA.
+const ledMa = (vs, vf, r) => Math.max(0, vs - vf) / r * 1000;
+function ledResult(mA) {
+  const extra = `${mA.toFixed(1)} mA`;
+  if (ge(mA, 30))     return R.burn('Burned out. Too much current.', extra);
+  if (mA > 20 + EPS)  return R.warn('Too bright. Try a bigger resistor.', extra);
+  if (mA < 5 - EPS)   return R.warn('Too dim. Try a smaller resistor.', extra);
+  return R.win('Lit and safe. The door opens!', extra);
+}
+
+// ---------- 20 levels ----------
+const LEVELS = [
+{
+  title: 'Lights On',
+  story: 'The door’s LED burned out because it had no resistor. Pick one to save it.',
+  diagram: '9 V ──[ R ]──▶|── LED ── door',
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [10, 100, 220, 470, 1000], fmt: ohm, def: 220 }],
+  check: v => ledResult(ledMa(9, 2, v.r)),
+},
+{
+  title: 'Dim Lamp',
+  story: 'A 5 V lamp runs on an LED. Choose the resistor that lights it safely.',
+  diagram: '5 V ──[ R ]──▶|── LED',
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [10, 47, 100, 220, 470], fmt: ohm, def: 47 }],
+  check: v => ledResult(ledMa(5, 2, v.r)),
+},
+{
+  title: 'Current Limit',
+  story: 'A 3.3 V sensor board drives an LED. Pick a resistor that protects it.',
+  diagram: '3.3 V ──[ R ]──▶|── LED',
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [47, 100, 220, 1000], fmt: ohm, def: 47 }],
+  check: v => ledResult(ledMa(3.3, 1.9, v.r)),
+},
+{
+  title: 'Two Switches',
+  story: 'The door needs both switches closed to open.',
+  diagram: '9 V ── [ A ] ── [ B ] ── door ── 0 V',
+  controls: [
+    { id: 'a', type: 'toggle', label: 'Switch A' },
+    { id: 'b', type: 'toggle', label: 'Switch B' },
+  ],
+  check: v => (v.a && v.b)
+    ? R.win('The door opens. Both switches are closed.')
+    : R.off('The door stays shut. Both switches must be closed.'),
+},
+{
+  title: 'Either Way',
+  story: 'Either switch alone should open the door.',
+  diagram: '9 V ──┬── [ A ] ──┬── door ── 0 V\n      └── [ B ] ──┘',
+  controls: [
+    { id: 'a', type: 'toggle', label: 'Switch A' },
+    { id: 'b', type: 'toggle', label: 'Switch B' },
+  ],
+  check: v => (v.a || v.b)
+    ? R.win('One closed switch is enough. The door opens.')
+    : R.off('Both switches are open. The door stays shut.'),
+},
+{
+  title: 'Three Switches',
+  story: 'The safe needs all three switches closed.',
+  diagram: '9 V ── [ A ] ── [ B ] ── [ C ] ── safe ── 0 V',
+  controls: [
+    { id: 'a', type: 'toggle', label: 'Switch A' },
+    { id: 'b', type: 'toggle', label: 'Switch B' },
+    { id: 'c', type: 'toggle', label: 'Switch C' },
+  ],
+  check: v => (v.a && v.b && v.c)
+    ? R.win('All three are closed. The safe opens.')
+    : R.off('Still locked. All three switches must be closed.'),
+},
+{
+  title: 'Battery Stack',
+  story: 'The motor needs between 4.5 and 5.5 V to turn the door. Stack batteries in series to reach it.',
+  diagram: '[1.5 V]──[1.5 V]──…──[ motor ]── 0 V',
+  controls: [{ id: 'n', type: 'select', label: 'Batteries', options: [1, 2, 3, 4], fmt: n => `${n} × 1.5 V`, def: 1 }],
+  check: v => {
+    const V = 1.5 * v.n;
+    const extra = `${V} V`;
+    if (V < 4.5 - EPS) return R.warn('Not enough voltage. The motor won’t turn.', extra);
+    if (V > 5.5 + EPS) return R.burn('Too much voltage. The motor overheats.', extra);
+    return R.win('The motor turns and the door opens.', extra);
+  },
+},
+{
+  title: 'Motor Speed',
+  story: 'The 30 Ω motor needs 0.1 to 0.2 A to open the door at full speed. Add a series resistor to control the current.',
+  diagram: '9 V ──[ R ]──[ 30 Ω motor ]── 0 V',
+  controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [0, 10, 30, 60, 100], fmt: ohm, def: 0 }],
+  check: v => {
+    const I = 9 / (30 + v.r);
+    const extra = `${I.toFixed(3)} A`;
+    if (ge(I, 0.25))      return R.burn('The motor stalls and overheats.', extra);
+    if (I > 0.2 + EPS)    return R.warn('Too much current. Add more resistance.', extra);
+    if (I < 0.1 - EPS)    return R.warn('Too slow. The door barely moves.', extra);
+    return R.win('The motor runs at a safe speed.', extra);
+  },
+},
+{
+  title: 'Voltage Divider',
+  story: 'The sensor needs 3 to 4 V. The 10 kΩ resistor and R2 split the 9 V supply, and the sensor reads across R2.',
+  diagram: '9 V ──[ 10 kΩ ]──┬── output\n                 │\n                [ R2 ]\n                 │\n                0 V',
+  controls: [{ id: 'r2', type: 'select', label: 'R2', options: [1, 4.7, 6.8, 10, 22], fmt: kohm, def: 1 }],
+  check: v => {
+    const vout = 9 * v.r2 / (10 + v.r2);
+    const extra = `${vout.toFixed(2)} V`;
+    if (vout < 3 - EPS) return R.warn('Output too low.', extra);
+    if (vout > 4 + EPS) return R.warn('Output too high.', extra);
+    return R.win('The sensor gets the right voltage.', extra);
+  },
+},
+{
+  title: 'Fuse Choice',
+  story: 'The load normally draws 0.4 A, and the wire is rated for 0.8 A. Pick a fuse that survives normal use but protects the wire.',
+  diagram: '9 V ──[ fuse ]──[ load ]── 0 V',
+  controls: [{ id: 'f', type: 'select', label: 'Fuse', options: [0.25, 0.5, 1, 5], fmt: amp, def: 0.25 }],
+  check: v => {
+    if (v.f <= 0.4 + EPS) return R.burn('Blows the moment the power is on.', amp(v.f));
+    if (v.f > 0.8 + EPS)  return R.warn('This fuse won’t protect the wire.', amp(v.f));
+    return R.win('The fuse survives normal use and protects the wire.', amp(v.f));
+  },
+},
+{
+  title: 'Hidden Short',
+  story: 'One wire bypasses the LED and shorts the battery. Cut the right wire.',
+  diagram: '9 V ─┬─ A: LED ───┬── 0 V\n      ├─ B: bypass ┤  ← the short\n      └─ C: switch ──┘',
+  controls: [{
+    id: 'cut', type: 'select', label: 'Cut wire',
+    options: ['A', 'B', 'C'],
+    fmt: k => ({ A: 'A: LED wire', B: 'B: bypass wire', C: 'C: switch wire' })[k],
+    def: 'A',
+  }],
+  check: v => v.cut === 'B'
+    ? R.win('Short cut. The circuit works.')
+    : R.burn('Still shorted. The battery overheats.'),
+},
+{
+  title: 'Reverse Polarity',
+  story: 'The LED is dark. Check which way it faces.',
+  diagram: '9 V ──[ 220 Ω ]──▶|── 0 V\n              LED direction',
+  controls: [{
+    id: 'orient', type: 'select', label: 'LED orientation',
+    options: ['reverse', 'forward'],
+    fmt: k => k === 'forward' ? 'Forward' : 'Reverse',
+    def: 'reverse',
+  }],
+  check: v => v.orient === 'forward'
+    ? R.win('The LED lights up. The door opens!')
+    : R.off('The LED stays dark. It is facing the wrong way.'),
+},
+{
+  title: 'Light at Night',
+  story: 'The door should open only in the dark. Set the light level so the sensor turns the door on at night.',
+  diagram: '[ light sensor ] ──▶ door driver ──▶ door',
+  controls: [{ id: 'light', type: 'slider', label: 'Room light', def: 50 }],
+  check: v => v.light < 30
+    ? R.win('It’s dark, so the sensor opens the door.', `${v.light}% light`)
+    : R.off('Too bright. The sensor keeps the door shut.', `${v.light}% light`),
+},
+{
+  title: 'Porch Timer',
+  story: 'The porch light must stay on for 3 to 4 seconds. Pick R and C. Delay ≈ 0.693 × R × C.',
+  diagram: '9 V ──[ R ]──┬── timer node\n                  │\n                 [ C ]\n                  │\n                 0 V',
+  controls: [
+    { id: 'r', type: 'select', label: 'R', options: [10, 22, 47], fmt: kohm, def: 10 },
+    { id: 'c', type: 'select', label: 'C', options: [100, 220, 470], fmt: ufd, def: 100 },
+  ],
+  check: v => {
+    const t = 0.693 * v.r * v.c / 1000;
+    const extra = `${t.toFixed(2)} s`;
+    if (t < 3 - EPS) return R.off('Too quick. The light turns off too early.', extra);
+    if (t > 4 + EPS) return R.warn('Too slow. The light stays on too long.', extra);
+    return R.win('The porch light stays on for 3 to 4 seconds.', extra);
+  },
+},
+{
+  title: 'Inverter',
+  story: 'The sensor is OFF, so the door should be ON. Pick the gate that flips the signal.',
+  diagram: 'sensor (OFF) ──[ gate ]──▶ door',
+  controls: [{
+    id: 'gate', type: 'select', label: 'Gate',
+    options: ['wire', 'not', 'or'],
+    fmt: k => ({ wire: 'Straight wire', not: 'NOT gate', or: 'OR gate' })[k],
+    def: 'wire',
+  }],
+  check: v => v.gate === 'not'
+    ? R.win('The door opens while the sensor is OFF.')
+    : R.off('The door stays shut. That gate doesn’t flip the signal.'),
+},
+{
+  title: 'Exact Match',
+  story: 'The door opens only when exactly one switch is closed. Pick the gate that matches.',
+  diagram: 'A ──┐\n    [ gate ]──▶ door\nB ──┘',
+  controls: [
+    { id: 'a', type: 'toggle', label: 'Switch A' },
+    { id: 'b', type: 'toggle', label: 'Switch B' },
+    {
+      id: 'gate', type: 'select', label: 'Gate',
+      options: ['and', 'or', 'nand', 'xor'],
+      fmt: k => ({ and: 'AND', or: 'OR', nand: 'NAND', xor: 'XOR' })[k],
+      def: 'and',
+    },
+  ],
+  check: v => {
+    const fns = { and: (a, b) => a && b, or: (a, b) => a || b, nand: (a, b) => !(a && b), xor: (a, b) => a !== b };
+    const out = fns[v.gate](v.a, v.b);
+    const want = v.a !== v.b;
+    const extra = `Output: ${out ? 'ON' : 'OFF'}`;
+    if (v.gate === 'xor') return R.win('XOR matches every switch setting.', extra);
+    if (out === want)     return R.off('This setting works, but not every setting does. Try the others.', extra);
+    return R.off('Wrong for these switches. The door should open only when exactly one is closed.', extra);
+  },
+},
+{
+  title: 'Shared LEDs',
+  story: 'Two identical LEDs share one resistor in parallel, so the current splits between them. Each needs 5 to 20 mA.',
+  diagram: '9 V ──[ R ]──┬──▶|── 0 V\n                 └──▶|── 0 V',
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 470, 1000], fmt: ohm, def: 100 }],
+  check: v => ledResult(ledMa(9, 2, v.r) / 2),
+},
+{
+  title: 'Two LEDs in a Row',
+  story: 'Two LEDs in series use 4 V together. The resistor gets the rest of the 9 V.',
+  diagram: '9 V ──[ R ]──▶|──▶|── 0 V',
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 330, 470, 1000], fmt: ohm, def: 100 }],
+  check: v => ledResult(ledMa(9, 4, v.r)),
+},
+{
+  title: 'Keycard Vault',
+  story: 'The vault opens with keycards A and B together, or with the master key C.',
+  diagram: 'A ──┬── [ AND ] ──┐\nB ──┘               ├── vault\nC ─────────────────┘',
+  controls: [
+    { id: 'a', type: 'toggle', label: 'Keycard A' },
+    { id: 'b', type: 'toggle', label: 'Keycard B' },
+    { id: 'c', type: 'toggle', label: 'Master key C' },
+  ],
+  check: v => ((v.a && v.b) || v.c)
+    ? R.win('The vault opens!')
+    : R.off('Still locked. Use A and B together, or the master key C.'),
+},
+{
+  title: 'Final Power',
+  story: 'Last job. Power the vault LED with a battery stack and resistor that keep it at 5 to 20 mA.',
+  diagram: '[ batteries ]──[ R ]──▶|── 0 V',
+  controls: [
+    { id: 'n', type: 'select', label: 'Batteries', options: [2, 3, 4], fmt: n => `${n} × 1.5 V`, def: 2 },
+    { id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 470, 1000], fmt: ohm, def: 1000 },
+  ],
+  check: v => ledResult(ledMa(1.5 * v.n, 2, v.r)),
+},
+];
+
+// ---------- engine ----------
+const $ = id => document.getElementById(id);
+let unlocked = 1;
+let current = 0;
+let values = {};
+
+try { unlocked = Math.max(1, Number(localStorage.getItem(KEY)) || 1); } catch (e) {}
+
+function defaults(level) {
+  const v = {};
+  for (const c of level.controls) {
+    v[c.id] = c.def !== undefined ? c.def
+      : c.type === 'toggle' ? false
+      : c.type === 'slider' ? 50
+      : c.options[0];
   }
+  return v;
+}
 
-  function render(mA) {
-    const led = $("led");
-    const readout = $("readout");
-    const status = $("status");
-
-    if (burned) {
-      led.setAttribute("fill", "#1f1f1f");
-      readout.textContent = "The LED has burned out. Press Reset and try a different resistor.";
-      status.textContent = "";
-      return;
-    }
-
-    const brightness = Math.min(1, mA / SAFE_MAX_MA);
-    led.setAttribute("fill", `rgba(250, 204, 21, ${0.15 + 0.85 * brightness})`);
-    readout.textContent = `Current: ${mA.toFixed(1)} mA`;
-
-    if (mA >= BURN_MA) {
-      status.className = "bad";
-      status.textContent = "Too much current. The LED burned out.";
-    } else if (mA > SAFE_MAX_MA) {
-      status.className = "warn";
-      status.textContent = "Bright, but above the safe limit. Try a higher resistance.";
-    } else if (mA < SAFE_MIN_MA) {
-      status.className = "warn";
-      status.textContent = "Too dim. The door won't open. Try a lower resistance.";
-    } else {
-      status.className = "ok";
-      status.textContent = "The door opens. You escaped!";
-      solved = true;
-    }
-  }
-
-  function power() {
-    if (burned) return;
-    const ohms = Number($("resistor").value);
-    $("res-label").textContent = ohms >= 1000 ? `${ohms / 1000} kΩ` : `${ohms} Ω`;
-    const { mA } = solve(ohms);
-    if (mA >= BURN_MA) burned = true;
-    render(mA);
-  }
-
-  function reset() {
-    burned = false;
-    solved = false;
-    $("led").setAttribute("fill", "#3f3f46");
-    $("readout").textContent = "";
-    $("status").textContent = "";
-  }
-
-  $("power").addEventListener("click", power);
-  $("reset").addEventListener("click", reset);
-  $("resistor").addEventListener("change", () => {
-    const ohms = Number($("resistor").value);
-    $("res-label").textContent = ohms >= 1000 ? `${ohms / 1000} kΩ` : `${ohms} Ω`;
+function buildList() {
+  const ol = $('levels');
+  ol.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.textContent = `${i + 1}. ${lv.title}`;
+    b.disabled = i >= unlocked;
+    b.setAttribute('aria-current', i === current ? 'true' : 'false');
+    b.onclick = () => load(i);
+    li.appendChild(b);
+    ol.appendChild(li);
   });
+}
+
+function load(i) {
+  current = i;
+  values = defaults(LEVELS[i]);
+  buildList();
+  render();
+}
+
+function render() {
+  const lv = LEVELS[current];
+  $('title').textContent = `Level ${current + 1}: ${lv.title}`;
+  $('story').textContent = lv.story;
+  $('diagram').textContent = lv.diagram;
+
+  const box = $('controls');
+  box.innerHTML = '';
+  for (const c of lv.controls) {
+    const lab = document.createElement('label');
+    lab.append(c.label + ' ');
+
+    if (c.type === 'toggle') {
+      const el = document.createElement('input');
+      el.type = 'checkbox';
+      el.checked = values[c.id];
+      el.onchange = () => { values[c.id] = el.checked; evaluate(); };
+      lab.appendChild(el);
+    } else if (c.type === 'slider') {
+      const el = document.createElement('input');
+      const out = document.createElement('span');
+      el.type = 'range'; el.min = 0; el.max = 100; el.value = values[c.id];
+      out.textContent = `${values[c.id]}%`;
+      el.oninput = () => { values[c.id] = Number(el.value); out.textContent = `${el.value}%`; evaluate(); };
+      lab.append(el, out);
+    } else {
+      const el = document.createElement('select');
+      c.options.forEach((o, idx) => {
+        const op = document.createElement('option');
+        op.value = String(idx);
+        op.textContent = c.fmt ? c.fmt(o) : String(o);
+        if (o === values[c.id]) op.selected = true;
+        el.appendChild(op);
+      });
+      el.onchange = () => { values[c.id] = c.options[Number(el.value)]; evaluate(); };
+      lab.appendChild(el);
+    }
+    box.appendChild(lab);
+  }
+  evaluate();
+}
+
+function evaluate() {
+  const r = LEVELS[current].check(values);
+  const box = $('result');
+  box.className = 'result ' + r.state;
+  box.innerHTML = '';
+
+  const label = { win: 'Solved', warn: 'Not yet', off: 'Not yet', burn: 'Failed' }[r.state];
+  const strong = document.createElement('strong');
+  strong.textContent = label + ': ';
+  box.append(strong, r.msg);
+
+  if (r.extra) {
+    const e = document.createElement('span');
+    e.className = 'extra';
+    e.textContent = r.extra;
+    box.appendChild(e);
+  }
+
+  const isLast = current + 1 >= LEVELS.length;
+  if (r.state === 'win') {
+    if (current + 2 > unlocked) {
+      unlocked = Math.min(LEVELS.length, current + 2);
+      try { localStorage.setItem(KEY, String(unlocked)); } catch (e) {}
+      buildList();
+    }
+    $('next').hidden = isLast;
+  } else {
+    $('next').hidden = true;
+  }
+}
+
+$('reset').onclick = () => { values = defaults(LEVELS[current]); render(); };
+$('next').onclick = () => load(current + 1);
+
+load(Math.min(unlocked, LEVELS.length) - 1);
 </script>
 </body>
 </html>
