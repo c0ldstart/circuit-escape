@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script id="theme-init">try{var t=localStorage.getItem('circuit-escape-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escape the Circuit</title>
 <style>
 :root {
   --teal: #17a2a2;
-  --teal-deep: #0e7f80;
   --purple: #7450e6;
   --purple-soft: #c7b6ff;
   --orange: #ffa41b;
@@ -15,12 +15,66 @@
   --cream: #fff8ea;
   --paper: #ffffff;
   --ink: #2b1d4a;
+  --edge: #2b1d4a;
   --muted: #6b5c8f;
   --ok: #2fbf71;
   --bad: #e5484d;
   --warn: #ff8a1f;
-  --line: 3px solid var(--ink);
-  --shadow: 4px 4px 0 var(--ink);
+  --win-bg: #e3f8ec;
+  --warn-bg: #fff0d9;
+  --burn-bg: #ffe0e1;
+  --hint-bg: #fff6a6;
+  --door-bg: #d9d1f2;
+  --track: #e4dcf7;
+  --bg-grid: rgba(255,255,255,.14);
+  --line: 3px solid var(--edge);
+  --shadow: 4px 4px 0 var(--edge);
+}
+:root[data-theme="dark"] {
+  --teal: #0b5f60;
+  --purple: #6b4fd6;
+  --purple-soft: #3d2f7e;
+  --orange: #e8921a;
+  --pink: #e8488f;
+  --cream: #241e3d;
+  --paper: #1b1631;
+  --ink: #ece7ff;
+  --edge: #07050f;
+  --muted: #a89cd6;
+  --ok: #2fbf71;
+  --bad: #e5484d;
+  --warn: #ff8a1f;
+  --win-bg: #123326;
+  --warn-bg: #3a2a12;
+  --burn-bg: #3d1820;
+  --hint-bg: #4a4216;
+  --door-bg: #2c2552;
+  --track: #2f2757;
+  --bg-grid: rgba(255,255,255,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --teal: #0b5f60;
+    --purple: #6b4fd6;
+    --purple-soft: #3d2f7e;
+    --orange: #e8921a;
+    --pink: #e8488f;
+    --cream: #241e3d;
+    --paper: #1b1631;
+    --ink: #ece7ff;
+    --edge: #07050f;
+    --muted: #a89cd6;
+    --ok: #2fbf71;
+    --bad: #e5484d;
+    --warn: #ff8a1f;
+    --win-bg: #123326;
+    --warn-bg: #3a2a12;
+    --burn-bg: #3d1820;
+    --hint-bg: #4a4216;
+    --door-bg: #2c2552;
+    --track: #2f2757;
+    --bg-grid: rgba(255,255,255,.05);
+  }
 }
 * { box-sizing: border-box; }
 body {
@@ -30,13 +84,13 @@ body {
   font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
   background-color: var(--teal);
   background-image:
-    linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px);
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
-.mono, .label { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.label { font-family: ui-monospace, Menlo, Consolas, monospace; }
 
 /* desk */
 .desk { display: grid; grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); gap: 18px; padding: 18px; max-width: 1200px; margin: 0 auto; align-items: start; }
@@ -46,20 +100,20 @@ h1, h2, h3, p { margin: 0; }
 .win { background: var(--paper); border: var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
 .titlebar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: var(--purple); color: #fff; border-bottom: var(--line); font: 700 12px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .titlebar .stripes { flex: 1; height: 10px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 2px, transparent 2px 4px); border-radius: 2px; }
-.titlebar .pill { width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 5px; background: var(--orange); color: var(--ink); font-size: 12px; line-height: 1; }
+.titlebar .pill { width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid var(--edge); border-radius: 5px; background: var(--orange); color: var(--ink); font-size: 12px; line-height: 1; }
 .titlebar .pill.pink { background: var(--pink); }
 .body { padding: 14px; display: grid; gap: 12px; }
 .win.cream .body { background: var(--cream); }
 
 /* circuit window */
-.chip { display: inline-block; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 6px; background: var(--orange); font: 700 11px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; }
+.chip { display: inline-block; padding: 4px 8px; border: 2px solid var(--edge); border-radius: 6px; background: var(--orange); font: 700 11px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; }
 h2.title { font: 800 30px/1.05 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: -.01em; }
 .story { color: var(--muted); }
-pre.diagram { margin: 0; padding: 12px; background: var(--cream); border: 2px solid var(--ink); border-radius: 8px; overflow: auto; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
+pre.diagram { margin: 0; padding: 12px; background: var(--cream); border: 2px solid var(--edge); border-radius: 8px; overflow: auto; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); }
 
 /* door + LED */
 .stage-row { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-.door { position: relative; width: 92px; height: 116px; border: var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: #d9d1f2; overflow: hidden; perspective: 500px; }
+.door { position: relative; width: 92px; height: 116px; border: var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--door-bg); overflow: hidden; perspective: 500px; }
 .door .leaf { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--orange) 0 14px, #e88f10 14px 16px); transform-origin: left center; transition: transform 1s cubic-bezier(.4,.1,.3,1); }
 .door .leaf::after { content: ""; position: absolute; right: 12px; top: 56%; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
 .door.open .leaf { transform: rotateY(-75deg); }
@@ -78,7 +132,7 @@ pre.diagram { margin: 0; padding: 12px; background: var(--cream); border: 2px so
 /* meter */
 .readout { font: 800 54px/1 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); letter-spacing: -.02em; display: flex; align-items: baseline; }
 .readout span { font-size: 16px; color: var(--muted); margin-left: 6px; }
-.gauge { position: relative; height: 16px; border: 2px solid var(--ink); border-radius: 99px; background: var(--cream); overflow: hidden; }
+.gauge { position: relative; height: 16px; border: 2px solid var(--edge); border-radius: 99px; background: var(--cream); overflow: hidden; }
 .gauge .safe { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 50%; background: var(--ok); opacity: .55; }
 .gauge .needle { position: absolute; top: -4px; bottom: -4px; left: 0; width: 4px; margin-left: -2px; background: var(--ink); transition: left .5s cubic-bezier(.3,1.4,.5,1); }
 .scale { position: relative; height: 14px; font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
@@ -91,13 +145,13 @@ pre.diagram { margin: 0; padding: 12px; background: var(--cream); border: 2px so
 .control { display: grid; gap: 8px; }
 .control > .label { font: 700 11px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.choice { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; font: 700 14px ui-monospace, Menlo, Consolas, monospace; box-shadow: 2px 2px 0 var(--ink); }
-.choice::before { content: ""; width: 26px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #f7d9a0, #d9a85d); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.choice { color: var(--ink); display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 2px solid var(--edge); border-radius: 8px; background: var(--paper); cursor: pointer; font: 700 14px ui-monospace, Menlo, Consolas, monospace; box-shadow: 2px 2px 0 var(--edge); }
+.choice::before { content: ""; width: 26px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #f7d9a0, #d9a85d); box-shadow: inset 0 0 0 1.5px var(--edge); }
 .choice:hover { background: var(--cream); }
-.choice[aria-checked="true"] { background: var(--purple-soft); transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
-.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; width: fit-content; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); font: 700 13px ui-monospace, Menlo, Consolas, monospace; box-shadow: 2px 2px 0 var(--ink); }
+.choice[aria-checked="true"] { background: var(--purple-soft); transform: translate(2px, 2px); box-shadow: 0 0 0 var(--edge); }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; width: fit-content; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 8px; background: var(--paper); font: 700 13px ui-monospace, Menlo, Consolas, monospace; box-shadow: 2px 2px 0 var(--edge); }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.track { position: relative; width: 46px; height: 24px; border: 2px solid var(--ink); border-radius: 99px; background: #e4dcf7; transition: background .15s; }
+.track { position: relative; width: 46px; height: 24px; border: 2px solid var(--edge); border-radius: 99px; background: var(--track); transition: background .15s; }
 .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
 .switch input:checked + .track { background: var(--ok); }
 .switch input:checked + .track::after { transform: translateX(22px); background: #fff; }
@@ -109,7 +163,7 @@ input[type="range"] { accent-color: var(--purple); width: min(300px, 100%); }
 
 /* level list */
 .progress { display: grid; gap: 6px; }
-.bar { height: 14px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; }
+.bar { height: 14px; border: 2px solid var(--edge); border-radius: 99px; background: var(--paper); overflow: hidden; }
 .bar > span { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--ok) 0 10px, #5fd896 10px 14px); transition: width .4s ease; }
 #progress-text { font: 700 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
 #levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 420px; overflow-y: auto; }
@@ -117,18 +171,18 @@ input[type="range"] { accent-color: var(--purple); width: min(300px, 100%); }
 #levels button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 8px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: 600 14px system-ui, sans-serif; cursor: pointer; }
 #levels button:hover:not(:disabled) { background: var(--cream); border-color: var(--ink); }
 #levels button[aria-current="true"] { background: var(--purple-soft); border-color: var(--ink); }
-#levels button:disabled { color: #a79cc4; cursor: not-allowed; }
-.dot { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--paper); font: 700 11px ui-monospace, Menlo, Consolas, monospace; }
+#levels button:disabled { color: var(--muted); cursor: not-allowed; }
+.dot { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; border: 2px solid var(--edge); background: var(--paper); font: 700 11px ui-monospace, Menlo, Consolas, monospace; }
 .dot.solved { background: var(--ok); color: #fff; }
 .dot.current { background: var(--orange); }
 .lvl-name { flex: 1; }
 
 /* result: a speech bubble from the door */
 .result { display: grid; gap: 6px; padding: 12px 14px; border: var(--line); border-radius: 14px 14px 14px 2px; background: var(--paper); position: relative; }
-.result.win { background: #e3f8ec; }
-.result.warn { background: #fff0d9; }
-.result.burn { background: #ffe0e1; }
-.badge { justify-self: start; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); font: 800 11px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; }
+.result.win { background: var(--win-bg); }
+.result.warn { background: var(--warn-bg); }
+.result.burn { background: var(--burn-bg); }
+.badge { justify-self: start; padding: 4px 8px; border: 2px solid var(--edge); border-radius: 6px; background: var(--paper); font: 800 11px/1 ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; }
 .result.win .badge { background: var(--ok); color: #fff; }
 .result.warn .badge { background: var(--orange); }
 .result.burn .badge { background: var(--bad); color: #fff; }
@@ -138,13 +192,13 @@ input[type="range"] { accent-color: var(--purple); width: min(300px, 100%); }
 @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 
 /* hint: a sticky note */
-.hint { padding: 12px 14px; border: 2px solid var(--ink); background: #fff6a6; box-shadow: var(--shadow); transform: rotate(-.6deg); font-weight: 600; }
+.hint { padding: 12px 14px; border: 2px solid var(--edge); background: var(--hint-bg); box-shadow: var(--shadow); transform: rotate(-.6deg); font-weight: 600; }
 
 /* buttons: chunky, press-down */
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-button.btn { font: 800 14px system-ui, sans-serif; padding: 11px 16px; border: var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .06s, box-shadow .06s; }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; align-items: stretch; }
+button.btn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; font: 800 14px system-ui, sans-serif; padding: 11px 16px; border: var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .06s, box-shadow .06s; }
 button.btn:hover { background: var(--cream); }
-button.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+button.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--edge); }
 button.btn.primary { background: var(--orange); }
 button.btn.next { background: var(--pink); color: #fff; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
@@ -237,6 +291,7 @@ button.btn.next { background: var(--pink); color: #fff; }
       <button class="btn primary" id="check">Check circuit</button>
       <button class="btn" id="hint-btn">Hint</button>
       <button class="btn" id="reset">Reset</button>
+      <button class="btn" id="theme" type="button">Dark mode</button>
       <button class="btn next" id="next" hidden>Next level →</button>
     </div>
   </div>
@@ -277,21 +332,21 @@ const LEVELS = [
   title: 'Lights On',
   story: 'The door’s LED burned out because it had no resistor. Pick one to save it.',
   diagram: '9 V ──[ R ]──▶|── LED ── door',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [1000, 220, 10, 100, 470], fmt: ohm, def: 220 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [220, 10, 100, 470], fmt: ohm, def: 220 }],
   check: v => ledResult(ledMa(9, 2, v.r)),
 },
 {
   title: 'Dim Lamp',
   story: 'A 5 V lamp runs on an LED. Choose the resistor that lights it safely.',
   diagram: '5 V ──[ R ]──▶|── LED',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [470, 47, 10, 220, 100], fmt: ohm, def: 47 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [470, 47, 10, 100], fmt: ohm, def: 47 }],
   check: v => ledResult(ledMa(5, 2, v.r)),
 },
 {
   title: 'Current Limit',
   story: 'A 3.3 V sensor board drives an LED. Pick a resistor that protects it.',
   diagram: '3.3 V ──[ R ]──▶|── LED',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [1000, 47, 220, 100], fmt: ohm, def: 47 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [1000, 47, 220], fmt: ohm, def: 47 }],
   check: v => ledResult(ledMa(3.3, 1.9, v.r)),
 },
 {
@@ -348,7 +403,7 @@ const LEVELS = [
   title: 'Motor Speed',
   story: 'The 30 Ω motor needs 0.1 to 0.2 A to open the door at full speed. Add a series resistor to control the current.',
   diagram: '9 V ──[ R ]──[ 30 Ω motor ]── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [30, 10, 60, 100, 0], fmt: ohm, def: 0 }],
+  controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [30, 10, 100, 0], fmt: ohm, def: 0 }],
   check: v => {
     const I = 9 / (30 + v.r);
     const extra = `${I.toFixed(3)} A`;
@@ -477,14 +532,14 @@ const LEVELS = [
   title: 'Shared LEDs',
   story: 'Two identical LEDs share one resistor in parallel, so the current splits between them. Each needs 5 to 20 mA.',
   diagram: '9 V ──[ R ]──┬──▶|── 0 V\n                 └──▶|── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [220, 100, 1000, 470], fmt: ohm, def: 100 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 1000, 470], fmt: ohm, def: 100 }],
   check: v => ledResult(ledMa(9, 2, v.r) / 2),
 },
 {
   title: 'Two LEDs in a Row',
   story: 'Two LEDs in series use 4 V together. The resistor gets the rest of the 9 V.',
   diagram: '9 V ──[ R ]──▶|──▶|── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 1000, 470, 220, 330], fmt: ohm, def: 100 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 470, 220], fmt: ohm, def: 100 }],
   check: v => ledResult(ledMa(9, 4, v.r)),
 },
 {
@@ -724,6 +779,18 @@ function evaluate(show = false) {
   }
 }
 
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function syncTheme() { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+$('theme').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('circuit-escape-theme', next); } catch (e) {}
+  syncTheme();
+};
+syncTheme();
 $('reset').onclick = () => { values = defaults(LEVELS[current]); render(); };
 $('next').onclick = () => load(current + 1);
 $('check').onclick = () => evaluate(true);
