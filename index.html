@@ -212,11 +212,25 @@ button.btn.next { background: var(--pink); color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* header + collapsible sidebar */
+.app-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--purple); color: #fff; border-bottom: var(--line); position: sticky; top: 0; z-index: 5; }
+.app-brand { display: flex; align-items: center; gap: 12px; }
+.app-title { font: 800 18px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .22em; }
+#sidebar-toggle { background: var(--orange); color: var(--edge); }
+.desk.collapsed { grid-template-columns: minmax(0, 1fr); }
+.desk.collapsed .sidebar { display: none; }
 </style>
 </head>
 <body>
+<header class="app-head">
+  <div class="app-brand">
+    <button class="btn" id="sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebar">Levels</button>
+    <h1 class="app-title">CIRCUIT ESCAPE</h1>
+  </div>
+  </header>
 <div class="desk">
-  <div class="col">
+  <div class="col sidebar" id="sidebar">
     <section class="win" aria-label="Levels">
       <div class="titlebar"><span>levels.exe</span><span class="stripes"></span><span class="pill">≡</span></div>
       <div class="body">
@@ -287,13 +301,14 @@ button.btn.next { background: var(--pink); color: #fff; }
 
     <div class="hint" id="hint-box" hidden></div>
 
-    <div class="actions">
-      <button class="btn primary" id="check">Check circuit</button>
-      <button class="btn" id="hint-btn">Hint</button>
-      <button class="btn" id="reset">Reset</button>
-      <button class="btn" id="theme" type="button">Dark mode</button>
-      <button class="btn next" id="next" hidden>Next level →</button>
-    </div>
+<div class="actions">
+<button class="btn primary" id="check">Check circuit</button>
+<button class="btn" id="hint-btn">Hint</button>
+<button class="btn" id="reset">Reset</button>
+<button class="btn" id="theme" type="button">Dark mode</button>
+<button class="btn next" id="next" hidden>Next level →</button>
+</div>
+
   </div>
 </div>
 
@@ -779,6 +794,11 @@ function evaluate(show = false) {
   }
 }
 
+$('sidebar-toggle').onclick = () => {
+  const desk = document.querySelector('.desk');
+  const collapsed = desk.classList.toggle('collapsed');
+  $('sidebar-toggle').setAttribute('aria-expanded', String(!collapsed));
+};
 function isDark() {
   const t = document.documentElement.dataset.theme;
   return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
