@@ -31,7 +31,7 @@ Open `index.html` in any browser. No build step, no dependencies.
 | 19 | Keycard Vault | (A AND B) OR C |
 | 20 | Final Power | Battery stack and resistor together |
 
-Progress is saved in the browser (`localStorage`). Each level unlocks when the previous one is solved.
+Progress and the chosen theme are saved in the browser (`localStorage`). Each level unlocks when the previous one is solved. Answer options are shuffled within each level, and the single-choice levels have exactly one correct answer.
 
 ## Physics model
 
@@ -50,6 +50,15 @@ node scripts/verify-levels.js
 
 It tries every combination of each level's controls and reports whether each level can be won, and whether any level is already won at its starting settings.
 
+## Interface
+
+- **Full-screen levels:** one board at a time, with previous and next arrows on each side.
+- **Top bar:** the CIRCUIT ESCAPE name, level dots (solved, current and locked), and a light/dark toggle. The header blends into the page.
+- **Board:** the schematic, the door and LED, the current meter with its safe window, and the part choices. Check, Hint, Reset and Next sit under the board.
+- **Dark terminal look:** monospace system fonts, phosphor-green accents, and a light theme. Dark is the default, and the system setting is followed until you choose one.
+- **Background:** a circuit board whose traces light up as the cursor passes and fade out. It stays still when reduced motion is on.
+- **Result:** the solved, not-yet or failed status, with the current in mA.
+
 ## Roadmap
 
 1. Click-to-connect wiring instead of fixed circuits.
@@ -60,7 +69,7 @@ It tries every combination of each level's controls and reports whether each lev
 
 ## Layout
 
-- `index.html`: the game (markup, styles, level data and engine).
-- `scripts/verify-levels.js`: checks that every level is solvable.
+- `index.html`: the game in one file (markup, styles, level data, engine and the background effect).
+- `scripts/verify-levels.js`: checks that every level is solvable and none starts won.
 - `README.md`: this file.
 - `.gitignore`: ignores common local files.
