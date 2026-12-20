@@ -1,2 +1,20 @@
+# dependencies and build output
 node_modules/
+dist/
+coverage/
+
+# local scratch and screenshots
+tmp/
+scratch/
+screenshots/
+
+# editor and OS files
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+
+# secrets and logs
+.env
+.env.*
+*.log
