@@ -94,7 +94,10 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .dot.solved { color: var(--bg); background: var(--accent); border-radius: 3px; }
 .dot.current { color: var(--accent); }
 #levels button[aria-current="true"] { border-color: var(--accent); box-shadow: var(--glow); }
-#side-toggle { flex: 0 0 auto; }
+#side-toggle { flex: 0 0 auto; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; font: 700 14px/1 var(--mono); display: grid; place-items: center; }
+.side-head { min-height: 28px; }
+.layout.collapsed .side-head { justify-content: center; }
+.layout.collapsed .side { padding-right: 8px; }
 .top-right { display: flex; justify-content: flex-end; }
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
 .bar { height: 2px; background: var(--line); }
