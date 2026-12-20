@@ -1,75 +1,74 @@
-# Escape the Circuit
+# ⚡ Circuit Escape
 
-A puzzle game where you repair broken circuits to power doors, motors and machines.
+Someone locked you in a room with a dead circuit. The only way out is to fix it.
 
-## Run it
+Pick the right parts, wire up the logic, and bring the door back to life. Twenty rooms, one browser tab, zero installs.
 
-Open `index.html` in any browser. No build step, no dependencies.
+## 🎮 How to play
 
-## Levels (20)
+1. Read the story and look at the broken circuit.
+2. Pick the part that makes the circuit work.
+3. Hit **Check circuit** and watch the LED and the door.
+4. Stuck? Press **Hint** for a nudge.
+5. Solved it? Hit **Next level** and keep going.
 
-| # | Level | Mechanic |
-|---|-------|----------|
-| 1 | Lights On | Resistor sizing for an LED |
-| 2 | Dim Lamp | Resistor sizing at 5 V |
-| 3 | Current Limit | Resistor sizing at 3.3 V |
-| 4 | Two Switches | AND logic in series |
-| 5 | Either Way | OR logic in parallel |
-| 6 | Three Switches | Three-input AND |
-| 7 | Battery Stack | Series batteries reach a voltage window |
-| 8 | Motor Speed | Series resistor sets motor current |
-| 9 | Voltage Divider | Two resistors set an output voltage |
-| 10 | Fuse Choice | Pick a fuse between normal load and wire rating |
-| 11 | Hidden Short | Find and cut the bypass wire |
-| 12 | Reverse Polarity | LED direction |
-| 13 | Light at Night | Light sensor threshold |
-| 14 | Porch Timer | RC delay (R × C) in a time window |
-| 15 | Inverter | Choose the NOT gate |
-| 16 | Exact Match | Choose the gate that makes XOR |
-| 17 | Shared LEDs | Two LEDs in parallel on one resistor |
-| 18 | Two LEDs in a Row | Series LED voltage budget |
-| 19 | Keycard Vault | (A AND B) OR C |
-| 20 | Final Power | Battery stack and resistor together |
+Too much power and the LED burns out. Too little and it barely glows. Find the sweet spot.
 
-Progress and the chosen theme are saved in the browser (`localStorage`). Each level unlocks when the previous one is solved. Answer options are shuffled within each level, and the single-choice levels have exactly one correct answer.
+## 🚪 The rooms
 
-## Physics model
+| # | Room | What you'll do |
+|---|------|----------------|
+| 1 | Lights On | Pick a resistor so the LED doesn't burn out |
+| 2 | Dim Lamp | Make the lamp bright enough, but not too bright |
+| 3 | Current Limit | Keep the LED safe with the right resistor |
+| 4 | Two Switches | Both switches must be closed to open the door |
+| 5 | Either Way | Either switch can open the door |
+| 6 | Three Switches | Every switch has to be on |
+| 7 | Battery Stack | Stack batteries to reach the right power |
+| 8 | Motor Speed | Slow the motor down with a resistor |
+| 9 | Voltage Divider | Split the power to get the exact voltage |
+| 10 | Fuse Choice | Pick a fuse that protects the wire |
+| 11 | Hidden Short | Find the sneaky bypass wire and cut it |
+| 12 | Reverse Polarity | Turn the LED the right way round |
+| 13 | Light at Night | Only switch on when it gets dark |
+| 14 | Porch Timer | Keep the light on for just the right time |
+| 15 | Inverter | Flip the signal |
+| 16 | Exact Match | Find the gate that only lights up when the inputs differ |
+| 17 | Shared LEDs | Two LEDs share one resistor |
+| 18 | Two LEDs in a Row | Share the 9 V power between two LEDs in a row |
+| 19 | Keycard Vault | Use A and B together, or the master key C |
+| 20 | Final Power | Put it all together and open the final door |
 
-- LED current: `I = (V_supply − V_forward) / R`. Safe window 5–20 mA, burns out at 30 mA or more.
-- Motor current: `I = V / (R_motor + R_series)`.
-- Voltage divider: `V_out = V × R2 / (R1 + R2)`.
-- Timer delay: `t ≈ 0.693 × R × C`.
+## ✨ Extras
 
-This is a teaching model, not a full circuit solver. Components are idealised.
+- 🌙 Dark mode and ☀️ light mode, switchable from the top bar
+- 🔌 A circuit board in the background that lights up wherever your cursor goes
+- 💾 Your progress is saved in the browser, so you can come back later
+- 🕹️ Works on a laptop, a tablet or a phone
 
-## Checking the levels
+## 🧰 Running it
+
+Open `index.html` in any browser. That's it. No install, no build, no internet needed.
+
+## 🛠️ For tinkerers
+
+Want to check that every room can be solved? Run:
 
 ```
 node scripts/verify-levels.js
 ```
 
-It tries every combination of each level's controls and reports whether each level can be won, and whether any level is already won at its starting settings.
+Levels live in the `LEVELS` list inside `index.html`, so you can add your own.
 
-## Interface
+## 🗺️ Coming soon
 
-- **Full-screen levels:** one board at a time, with previous and next arrows on each side.
-- **Top bar:** the CIRCUIT ESCAPE name, level dots (solved, current and locked), and a light/dark toggle. The header blends into the page.
-- **Board:** the schematic, the door and LED, the current meter with its safe window, and the part choices. Check, Hint, Reset and Next sit under the board.
-- **Dark terminal look:** monospace system fonts, phosphor-green accents, and a light theme. Dark is the default, and the system setting is followed until you choose one.
-- **Background:** a circuit board whose traces light up as the cursor passes and fade out. It stays still when reduced motion is on.
-- **Result:** the solved, not-yet or failed status, with the current in mA.
+- Wire things up yourself instead of picking from fixed circuits
+- A multimeter to hunt down faults
+- Logic gates you can chain together
+- A level editor
 
-## Roadmap
+## 🤝 Contributing
 
-1. Click-to-connect wiring instead of fixed circuits.
-2. Capacitor smoothing under load (transient simulation).
-3. Virtual multimeter for finding faults.
-4. Logic-gate chains and flip-flops.
-5. A level editor.
+Got a clever room in mind? Open an issue or a pull request.
 
-## Layout
-
-- `index.html`: the game in one file (markup, styles, level data, engine and the background effect).
-- `scripts/verify-levels.js`: checks that every level is solvable and none starts won.
-- `README.md`: this file.
-- `.gitignore`: ignores common local files.
+Made for curious minds who like things that light up. ⚡
