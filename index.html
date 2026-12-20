@@ -161,34 +161,42 @@ button.btn.next { background: var(--ink); border-color: var(--ink); color: #fff;
 .result.burn { box-shadow: 0 0 0 3px rgba(180, 35, 24, .15); }
 .result.win { box-shadow: 0 0 0 3px rgba(14, 124, 102, .15); }
 @media (prefers-reduced-motion: reduce) { .lamp.on .halo { animation: none; } .door .leaf { transition: none; } .result.shake { animation: none; } }
+
+/* minimal game HUD: no header, no sidebar */
+.shell { display: block; min-height: 100vh; }
+main { margin: 0 auto; padding: 20px 20px 48px; max-width: 760px; }
+.hud { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 14px 20px 10px; display: grid; gap: 10px; justify-items: center; }
+.hud-bar { width: 100%; max-width: 560px; height: 3px; }
+#levels { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#levels li { display: contents; }
+#levels button { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+#levels .lvl-name { display: none; }
+#levels .dot { width: 26px; height: 26px; flex: none; font-size: 11px; }
+#levels button[aria-current="true"] .dot { box-shadow: 0 0 0 2px var(--accent); }
+#levels button:disabled { cursor: not-allowed; opacity: .5; }
+.hud-count { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); letter-spacing: .08em; }
+.stage-title { text-align: center; }
+h2.title { text-align: center; }
+.story { margin-left: auto; margin-right: auto; text-align: center; }
+.crumb { justify-content: center; }
+.grid2 { grid-template-columns: 1fr; }
+.card { border-color: transparent; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.card-title { display: none; }
+.actions { justify-content: center; }
+.result { justify-content: center; text-align: center; flex-direction: column; align-items: center; gap: 6px; border-left-width: 1px; }
+.result.win, .result.warn, .result.burn { border-left-width: 1px; }
+.extra { text-align: center; }
+@media (min-width: 900px) { .grid2 { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Escape the Circuit logo">
-      <rect width="40" height="40" rx="9" fill="#1c2320"/>
-      <path d="M20 8a7 7 0 0 0-3.6 13L15.5 31h9l-.9-10A7 7 0 0 0 20 8Z" fill="#0e7c66"/>
-      <circle cx="20" cy="15" r="2.4" fill="#1c2320"/>
-      <path d="M9 34h3l1.5-2.5 2 5 2-5 1.5 2.5h5" fill="none" stroke="#f6f6f3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
-    </svg>
-    <div>
-      <h1>Escape the Circuit</h1>
-      <p>Repair the board. Open the door.</p>
-    </div>
-  </div>
-  <div class="progress">
-    <span class="label">Solved</span>
-    <div class="bar"><span id="progress-bar"></span></div>
-    <span id="progress-text">0 / 20</span>
-  </div>
-</header>
 
 <div class="shell">
-  <aside>
-    <span class="label">Levels</span>
+  <div class="hud">
+    <div class="bar hud-bar"><span id="progress-bar"></span></div>
     <ol id="levels"></ol>
-  </aside>
+    <span class="hud-count" id="progress-text"></span>
+  </div>
 
   <main>
     <div>
