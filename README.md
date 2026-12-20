@@ -1,4 +1,4 @@
-# ⚡ Circuit Escape
+# Circuit Escape
 
 Someone locked you in a room with a dead circuit. The only way out is to fix it.
 
