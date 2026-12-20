@@ -69,6 +69,10 @@ Levels live in the `LEVELS` list inside `index.html`, so you can add your own.
 
 ## 🤝 Contributing
 
-Got a clever room in mind? Open an issue or a pull request.
+Got a clever room in mind? Open an issue or a pull request. Read the [contributing guide](CONTRIBUTING.md) first.
+
+## 📜 License
+
+Released under the [MIT License](LICENSE.md). Play it, change it, share it.
 
 Made for curious minds who like things that light up. ⚡
