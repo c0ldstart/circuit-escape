@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/9-maze-trace-exit.svg" alt="logo" width="400">
+  <img src="assets/9-maze-trace-exit.svg" alt="logo" width="100">
 </p>
 
-<h1 align="center"><em>Circuit Escape</em></h1
+<h1 align="center"<em>Circuit Escape</em></h1
 
 
 
