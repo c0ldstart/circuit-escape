@@ -277,21 +277,21 @@ const LEVELS = [
   title: 'Lights On',
   story: 'The door’s LED burned out because it had no resistor. Pick one to save it.',
   diagram: '9 V ──[ R ]──▶|── LED ── door',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [10, 100, 220, 470, 1000], fmt: ohm, def: 220 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [1000, 220, 10, 100, 470], fmt: ohm, def: 220 }],
   check: v => ledResult(ledMa(9, 2, v.r)),
 },
 {
   title: 'Dim Lamp',
   story: 'A 5 V lamp runs on an LED. Choose the resistor that lights it safely.',
   diagram: '5 V ──[ R ]──▶|── LED',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [10, 47, 100, 220, 470], fmt: ohm, def: 47 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [470, 47, 10, 220, 100], fmt: ohm, def: 47 }],
   check: v => ledResult(ledMa(5, 2, v.r)),
 },
 {
   title: 'Current Limit',
   story: 'A 3.3 V sensor board drives an LED. Pick a resistor that protects it.',
   diagram: '3.3 V ──[ R ]──▶|── LED',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [47, 100, 220, 1000], fmt: ohm, def: 47 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [1000, 47, 220, 100], fmt: ohm, def: 47 }],
   check: v => ledResult(ledMa(3.3, 1.9, v.r)),
 },
 {
@@ -335,7 +335,7 @@ const LEVELS = [
   title: 'Battery Stack',
   story: 'The motor needs between 4.5 and 5.5 V to turn the door. Stack batteries in series to reach it.',
   diagram: '[1.5 V]──[1.5 V]──…──[ motor ]── 0 V',
-  controls: [{ id: 'n', type: 'select', label: 'Batteries', options: [1, 2, 3, 4], fmt: n => `${n} × 1.5 V`, def: 1 }],
+  controls: [{ id: 'n', type: 'select', label: 'Batteries', options: [3, 1, 2, 4], fmt: n => `${n} × 1.5 V`, def: 1 }],
   check: v => {
     const V = 1.5 * v.n;
     const extra = `${V} V`;
@@ -348,7 +348,7 @@ const LEVELS = [
   title: 'Motor Speed',
   story: 'The 30 Ω motor needs 0.1 to 0.2 A to open the door at full speed. Add a series resistor to control the current.',
   diagram: '9 V ──[ R ]──[ 30 Ω motor ]── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [0, 10, 30, 60, 100], fmt: ohm, def: 0 }],
+  controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [30, 10, 60, 100, 0], fmt: ohm, def: 0 }],
   check: v => {
     const I = 9 / (30 + v.r);
     const extra = `${I.toFixed(3)} A`;
@@ -362,7 +362,7 @@ const LEVELS = [
   title: 'Voltage Divider',
   story: 'The sensor needs 3 to 4 V. The 10 kΩ resistor and R2 split the 9 V supply, and the sensor reads across R2.',
   diagram: '9 V ──[ 10 kΩ ]──┬── output\n                 │\n                [ R2 ]\n                 │\n                0 V',
-  controls: [{ id: 'r2', type: 'select', label: 'R2', options: [1, 4.7, 6.8, 10, 22], fmt: kohm, def: 1 }],
+  controls: [{ id: 'r2', type: 'select', label: 'R2', options: [4.7, 10, 22, 1, 6.8], fmt: kohm, def: 1 }],
   check: v => {
     const vout = 9 * v.r2 / (10 + v.r2);
     const extra = `${vout.toFixed(2)} V`;
@@ -375,7 +375,7 @@ const LEVELS = [
   title: 'Fuse Choice',
   story: 'The load normally draws 0.4 A, and the wire is rated for 0.8 A. Pick a fuse that survives normal use but protects the wire.',
   diagram: '9 V ──[ fuse ]──[ load ]── 0 V',
-  controls: [{ id: 'f', type: 'select', label: 'Fuse', options: [0.25, 0.5, 1, 5], fmt: amp, def: 0.25 }],
+  controls: [{ id: 'f', type: 'select', label: 'Fuse', options: [0.5, 1, 0.25, 5], fmt: amp, def: 0.25 }],
   check: v => {
     if (v.f <= 0.4 + EPS) return R.burn('Blows the moment the power is on.', amp(v.f));
     if (v.f > 0.8 + EPS)  return R.warn('This fuse won’t protect the wire.', amp(v.f));
@@ -388,7 +388,7 @@ const LEVELS = [
   diagram: '9 V ─┬─ A: LED ───┬── 0 V\n      ├─ B: bypass ┤  ← the short\n      └─ C: switch ──┘',
   controls: [{
     id: 'cut', type: 'select', label: 'Cut wire',
-    options: ['A', 'B', 'C'],
+    options: ['B', 'A', 'C'],
     fmt: k => ({ A: 'A: LED wire', B: 'B: bypass wire', C: 'C: switch wire' })[k],
     def: 'A',
   }],
@@ -424,8 +424,8 @@ const LEVELS = [
   story: 'The porch light must stay on for 3 to 4 seconds. Pick R and C. Delay ≈ 0.693 × R × C.',
   diagram: '9 V ──[ R ]──┬── timer node\n                  │\n                 [ C ]\n                  │\n                 0 V',
   controls: [
-    { id: 'r', type: 'select', label: 'R', options: [10, 22, 47], fmt: kohm, def: 10 },
-    { id: 'c', type: 'select', label: 'C', options: [100, 220, 470], fmt: ufd, def: 100 },
+    { id: 'r', type: 'select', label: 'R', options: [47, 22, 10], fmt: kohm, def: 10 },
+    { id: 'c', type: 'select', label: 'C', options: [100, 470, 220], fmt: ufd, def: 100 },
   ],
   check: v => {
     const t = 0.693 * v.r * v.c / 1000;
@@ -441,7 +441,7 @@ const LEVELS = [
   diagram: 'sensor (OFF) ──[ gate ]──▶ door',
   controls: [{
     id: 'gate', type: 'select', label: 'Gate',
-    options: ['wire', 'not', 'or'],
+    options: ['or', 'wire', 'not'],
     fmt: k => ({ wire: 'Straight wire', not: 'NOT gate', or: 'OR gate' })[k],
     def: 'wire',
   }],
@@ -458,7 +458,7 @@ const LEVELS = [
     { id: 'b', type: 'toggle', label: 'Switch B' },
     {
       id: 'gate', type: 'select', label: 'Gate',
-      options: ['and', 'or', 'nand', 'xor'],
+      options: ['xor', 'or', 'and', 'nand'],
       fmt: k => ({ and: 'AND', or: 'OR', nand: 'NAND', xor: 'XOR' })[k],
       def: 'and',
     },
@@ -477,14 +477,14 @@ const LEVELS = [
   title: 'Shared LEDs',
   story: 'Two identical LEDs share one resistor in parallel, so the current splits between them. Each needs 5 to 20 mA.',
   diagram: '9 V ──[ R ]──┬──▶|── 0 V\n                 └──▶|── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 470, 1000], fmt: ohm, def: 100 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [220, 100, 1000, 470], fmt: ohm, def: 100 }],
   check: v => ledResult(ledMa(9, 2, v.r) / 2),
 },
 {
   title: 'Two LEDs in a Row',
   story: 'Two LEDs in series use 4 V together. The resistor gets the rest of the 9 V.',
   diagram: '9 V ──[ R ]──▶|──▶|── 0 V',
-  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 220, 330, 470, 1000], fmt: ohm, def: 100 }],
+  controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 1000, 470, 220, 330], fmt: ohm, def: 100 }],
   check: v => ledResult(ledMa(9, 4, v.r)),
 },
 {
