@@ -35,7 +35,7 @@ Too much power and the LED burns out. Too little and it barely glows. Find the s
 | 15 | Inverter | Flip the signal |
 | 16 | Exact Match | Find the gate that only lights up when the inputs differ |
 | 17 | Shared LEDs | Two LEDs share one resistor |
-| 18 | Two LEDs in a Row | Keep both LEDs lit without using too much power |
+| 18 | Two LEDs in a Row | Share the 9 V power between two LEDs in a row |
 | 19 | Keycard Vault | Use A and B together, or the master key C |
 | 20 | Final Power | Put it all together and open the final door |
 
