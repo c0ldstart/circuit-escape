@@ -6,8 +6,8 @@
 # Circuit Escape
 *Someone locked you in a room with a dead circuit. The only way out is to fix it.*
 
-Pick the right parts, wire up the logic, and bring the door back to life.<br>
-Twenty rooms, one browser tab, zero installs.
+Pick the right parts, wire up the logic, and bring the door back to life.
+Twenty rooms, one browser tab, zero installs.<br>
 
 </div>
 
