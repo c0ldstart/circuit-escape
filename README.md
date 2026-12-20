@@ -1,4 +1,10 @@
-# Circuit Escape
+<p align="center">
+  <img src="assets/9-maze-trace-exit.svg" alt="logo" width="400">
+</p>
+
+<h1 align="center"><em>Circuit Escape</em></h1
+
+
 
 Someone locked you in a room with a dead circuit. The only way out is to fix it.
 
