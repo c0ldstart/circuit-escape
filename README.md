@@ -1,14 +1,15 @@
 <p align="center">
   <img src="assets/9-maze-trace-exit.svg" alt="logo" width="100">
 </p>
+<div align="center">
 
-<h1 align="center"<em>Circuit Escape</em></h1
+# Circuit Escape
+*Someone locked you in a room with a dead circuit. The only way out is to fix it.*
 
+Pick the right parts, wire up the logic, and bring the door back to life.<br>
+Twenty rooms, one browser tab, zero installs.
 
-
-Someone locked you in a room with a dead circuit. The only way out is to fix it.
-
-Pick the right parts, wire up the logic, and bring the door back to life. Twenty rooms, one browser tab, zero installs.
+</div>
 
 ## 🎮 How to play
 
