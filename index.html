@@ -502,13 +502,31 @@ button.btn, .switch { font: 600 14px/1.4 var(--sans); }
 .choice { font-size: 13px; line-height: 1.35; }
 #progress-text, .chip, .dot { font-size: 13px; }
 
+
+/* The board fits the screen; zoom exposes a touch-pannable detail view. */
+.board-tools { display: none; }
+#needle { transition: transform 450ms var(--ease); transform-box: view-box; }
+.schematic[data-state="win"] .wire-highlight {
+  stroke-dasharray: 16 12; animation: current-flow 700ms ease-out 1;
+}
+@keyframes current-flow { from { stroke-dashoffset: 56; } to { stroke-dashoffset: 0; } }
+.result:not(.idle) { background: var(--label-bg); }
+@media (max-width: 760px) {
+  .board-tools { display: flex; justify-content: flex-end; }
+  .board-tools .btn { min-height: 44px; padding: 8px 12px; }
+  .schematic { overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+  .schematic svg { min-width: 0; width: 100%; }
+  .schematic.zoomed svg { min-width: 640px; }
+  .result { scroll-margin-top: 88px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 </style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas>
+
 
 <header class="top">
   <div class="brand">
@@ -549,6 +567,7 @@ button.btn, .switch { font: 600 14px/1.4 var(--sans); }
 
     <section class="screen" aria-label="Circuit">
       <div class="screen-h"><span>Circuit board</span><span id="circuit-state">Ready to test</span></div>
+      <div class="board-tools"><button class="btn" id="board-zoom" type="button" aria-pressed="false" aria-controls="diagram">Zoom board</button></div>
       <div class="schematic" id="diagram" tabindex="0" aria-label="Circuit schematic"></div>
       <div class="rig" role="group" aria-label="Instrument bank">
         <div class="door-unit">
@@ -1512,7 +1531,22 @@ $('theme').onclick = () => {
 syncTheme();
 $('reset').onclick = () => { values = defaults(LEVELS[current]); render(); };
 $('next').onclick = () => load(current + 1);
-$('check').onclick = () => evaluate(true);
+$('check').onclick = () => {
+  evaluate(true);
+  const result = $('result').getBoundingClientRect();
+  const header = document.querySelector('.top').getBoundingClientRect().bottom;
+  if (result.bottom > innerHeight || result.top < header) {
+    $('result').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+};
+$('board-zoom').onclick = () => {
+  const button = $('board-zoom');
+  const zoomed = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(zoomed));
+  button.textContent = zoomed ? 'Fit board' : 'Zoom board';
+  $('diagram').classList.toggle('zoomed', zoomed);
+  if (!zoomed) $('diagram').scrollLeft = 0;
+};
 $('hint-btn').onclick = () => {
   const box = $('hint-box');
   box.textContent = 'Hint: ' + HINTS[current];
@@ -1520,55 +1554,6 @@ $('hint-btn').onclick = () => {
 };
 
 load(Math.min(unlocked, TOTAL) - 1);
-
-/* circuit traces: wires light up near the cursor and fade out behind it */
-(function () {
-  const c = $('bg'), ctx = c.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mouse = { x: -9999, y: -9999 };
-  const STEP = 56;
-  let segs = [], w = 0, h = 0, raf = 0;
-  function build() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    w = innerWidth; h = innerHeight;
-    c.width = w * dpr; c.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    segs = [];
-    const cols = Math.ceil(w / STEP) + 1, rows = Math.ceil(h / STEP) + 1;
-    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-      if (q + 1 < cols && Math.random() < 0.55) segs.push({ x1: q * STEP, y1: r * STEP, x2: (q + 1) * STEP, y2: r * STEP, g: 0 });
-      if (r + 1 < rows && Math.random() < 0.55) segs.push({ x1: q * STEP, y1: r * STEP, x2: q * STEP, y2: (r + 1) * STEP, g: 0 });
-    }
-  }
-  function frame() {
-    raf = 0;
-    ctx.clearRect(0, 0, w, h);
-    const base = isDark() ? 'rgba(114,221,158,' : 'rgba(22,107,64,';
-    let active = false;
-    for (const s of segs) {
-      const d = Math.hypot((s.x1 + s.x2) / 2 - mouse.x, (s.y1 + s.y2) / 2 - mouse.y);
-      if (d < 120) s.g = Math.min(1, s.g + (1 - d / 120) * 0.35);
-      s.g *= 0.88;
-      if (s.g > 0.015) active = true;
-      ctx.strokeStyle = base + (0.035 + s.g * 0.35) + ')';
-      ctx.lineWidth = 1 + s.g * 1.5;
-      ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
-      if (s.g > 0.05) { ctx.fillStyle = base + s.g + ')'; ctx.fillRect(s.x2 - 2, s.y2 - 2, 4, 4); }
-    }
-    mouse.x = -9999; mouse.y = -9999;
-    if (!reduce && active && !document.hidden) raf = requestAnimationFrame(frame);
-  }
-  function start() { cancelAnimationFrame(raf); frame(); }
-  addEventListener('pointermove', (e) => {
-    if (reduce) return;
-    mouse.x = e.clientX; mouse.y = e.clientY;
-    if (!raf) raf = requestAnimationFrame(frame);
-  });
-  addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
-  addEventListener('resize', () => { build(); start(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
-  build(); start();
-})();
 
 /* level arrows */
 function syncArrows() {
