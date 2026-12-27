@@ -340,6 +340,62 @@ h2.title { font: 600 clamp(28px, 4vw, 36px)/1.12 var(--display); letter-spacing:
   .schematic svg { max-height: none; transform: none; }
 }
 
+/* Keep the complete repair workflow within a desktop workbench. */
+.repair-layout, .test-stack { display: grid; gap: 12px; min-width: 0; align-content: start; }
+
+@media (min-width: 1240px) {
+  .stage { padding: 12px 20px; }
+  .board { gap: 8px; }
+  .head { padding: 8px 16px; gap: 4px; }
+  .head .title { font-size: 32px; }
+  .screen[aria-label="Circuit"] {
+    grid-template-columns: minmax(0, 1fr) minmax(248px, 31%);
+    align-items: stretch;
+    padding: 12px 16px;
+  }
+  .screen[aria-label="Circuit"] > .screen-h { grid-column: 1 / -1; }
+  .schematic { display: grid; align-items: center; padding: 8px; }
+  .schematic svg { min-width: 0; width: 100%; max-height: 252px; }
+  .rig { grid-template-columns: minmax(88px, .8fr) minmax(112px, 1.2fr); gap: 8px; align-content: start; }
+  .door-unit, .lamp { min-width: 0; padding: 8px; }
+  .door-unit { gap: 4px; }
+  .door { width: 48px; height: 52px; }
+  .led { width: 40px; height: 40px; }
+  .lamp { gap: 4px; }
+  .meter { grid-column: 1 / -1; padding: 8px; gap: 4px; }
+  .meter .readout { padding: 4px 8px; }
+  .meter .gauge { max-width: 144px; }
+  .meter .note { margin-top: 4px; }
+  .repair-layout { grid-template-columns: minmax(0, 1fr) minmax(248px, 31%); align-items: start; }
+  .repair-layout > .screen { padding: 12px 16px; }
+  .repair-layout .controls { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); align-items: start; }
+  .repair-layout .controls:has(> .control:nth-child(3)) > .control:has(.choices) { grid-column: 1 / -1; }
+  .repair-layout .choices { gap: 6px; }
+  .repair-layout .choice { padding: 8px; gap: 4px; font-size: 13px; }
+  .repair-layout .choice svg { width: 20px; }
+  .test-stack { gap: 8px; }
+  .test-stack .actions { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; }
+  .test-stack .actions .next { grid-column: 1 / -1; margin: 0; }
+  .test-stack .actions .btn { min-width: 0; max-width: none; padding: 8px 4px; }
+  .test-stack .actions .primary { white-space: nowrap; }
+  .test-stack .result, .test-stack .hint { padding: 12px 16px; }
+}
+
+@media (min-width: 1240px) and (max-height: 760px) {
+  .stage { padding-top: 8px; }
+  .head { padding-block: 6px; }
+  .head .title { font-size: 30px; }
+  .screen[aria-label="Circuit"] { padding: 8px 12px; gap: 8px; }
+  .screen-h { padding-bottom: 4px; }
+  .schematic svg { max-height: 228px; }
+  .door-unit, .lamp { padding: 6px; }
+  .meter .gauge { max-width: 132px; }
+  .repair-layout, .test-stack { gap: 8px; }
+  .repair-layout > .screen { padding: 8px 12px; gap: 8px; }
+  .repair-layout .controls { gap: 8px; }
+  .test-stack .result, .test-stack .hint { padding: 8px 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -426,25 +482,29 @@ h2.title { font: 600 clamp(28px, 4vw, 36px)/1.12 var(--display); letter-spacing:
       </div>
     </section>
 
-    <section class="screen" aria-label="Parts">
-      <div class="screen-h"><span>Component tray</span></div>
-      <div class="controls" id="controls"></div>
-    </section>
+    <div class="repair-layout">
+      <section class="screen" aria-label="Parts">
+        <div class="screen-h"><span>Component tray</span></div>
+        <div class="controls" id="controls"></div>
+      </section>
 
-    <div class="actions">
-      <button class="btn primary" id="check" type="button">Check circuit</button>
-      <button class="btn" id="hint-btn" type="button">Hint</button>
-      <button class="btn" id="reset" type="button">Reset</button>
-      <button class="btn next" id="next" type="button" hidden>Next level</button>
+      <div class="test-stack">
+        <div class="actions">
+          <button class="btn primary" id="check" type="button">Check circuit</button>
+          <button class="btn" id="hint-btn" type="button">Hint</button>
+          <button class="btn" id="reset" type="button">Reset</button>
+          <button class="btn next" id="next" type="button" hidden>Next level</button>
+        </div>
+
+        <div class="result idle" id="result" role="status" aria-live="polite" aria-atomic="true">
+          <span class="badge" id="badge">Waiting</span>
+          <p class="result-msg" id="result-msg"></p>
+          <span class="extra" id="result-extra"></span>
+        </div>
+
+        <div class="hint" id="hint-box" role="status" aria-live="polite" hidden></div>
+      </div>
     </div>
-
-    <div class="result idle" id="result" role="status" aria-live="polite" aria-atomic="true">
-      <span class="badge" id="badge">Waiting</span>
-      <p class="result-msg" id="result-msg"></p>
-      <span class="extra" id="result-extra"></span>
-    </div>
-
-    <div class="hint" id="hint-box" role="status" aria-live="polite" hidden></div>
   </div>
 
   <button class="btn icon" id="next-arrow" type="button" aria-label="Next level">›</button>
