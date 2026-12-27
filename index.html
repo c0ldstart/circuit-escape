@@ -483,6 +483,25 @@ h2.title { font: 600 clamp(28px, 4vw, 36px)/1.12 var(--display); letter-spacing:
   #levels button { min-height: 44px; padding: 4px 8px; }
 }
 
+
+/* Reading hierarchy: plain language on the workbench, monospace on measurements. */
+.story, .result-msg, .hint { font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.note { font: 400 13px/1.45 var(--sans); }
+.side-title, .screen-h, .control > .label, .meter-title,
+.door-cap, .lamp-text strong, .badge { font: 600 14px/1.4 var(--sans); }
+.screen-h span + span, .door-cap span, .lamp-text small {
+  font: 400 13px/1.4 var(--sans); color: var(--secondary);
+}
+.rig .lamp-text strong { font: 600 14px/1.4 var(--sans); }
+button.btn, .switch { font: 600 14px/1.4 var(--sans); }
+.stage > button.btn.icon, #side-toggle { font-size: 16px; }
+#levels button { font: 400 14px/1.4 var(--sans); }
+.chip, #progress-text, .dot, .readout, .readout span, .slider-val, .extra, .choice-label {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+}
+.choice { font-size: 13px; line-height: 1.35; }
+#progress-text, .chip, .dot { font-size: 13px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
