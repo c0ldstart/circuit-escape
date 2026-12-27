@@ -7,204 +7,220 @@
 <script id="theme-init">try{var t=localStorage.getItem('circuit-escape-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root {
-  --bg: #05080a;
-  --panel: #0a1214;
-  --panel-2: #0e1a1d;
-  --text: #b8ffd4;
-  --muted: #5d8a72;
-  --accent: #39ff88;
-  --accent-dim: #1e7a4a;
-  --amber: #ffb000;
-  --red: #ff4d4d;
-  --line: #1c3b2f;
-  --glow: 0 0 12px rgba(57,255,136,.35);
-  --grid: rgba(57,255,136,.05);
-  --trace: rgba(57,255,136,.10);
-  --win-bg: rgba(57,255,136,.08);
-  --warn-bg: rgba(255,176,0,.08);
-  --burn-bg: rgba(255,77,77,.10);
+  color-scheme: dark;
+  --bg: #17191a;
+  --side: #131516;
+  --panel: #1e2021;
+  --raised: #282b2c;
+  --text: #eef0ed;
+  --secondary: #bfc5c1;
+  --muted: #a2aaa5;
+  --accent: #72dd9e;
+  --accent-ink: #111d16;
+  --line: #383c3b;
+  --line-strong: #6b736f;
+  --amber: #e9bf78;
+  --red: #f38b83;
+  --board: #101e19;
+  --board-line: #30433a;
+  --board-ink: #c1d5c8;
+  --board-muted: #8fa99b;
+  --board-part: #1c3026;
+  --board-accent: #72dd9e;
+  --board-fault: #f38b83;
+  --board-warn: #e9bf78;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
   --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color-scheme: dark;
+  --ease: cubic-bezier(.22, 1, .36, 1);
 }
 :root[data-theme="light"] {
-  --bg: #eef3ee;
-  --panel: #ffffff;
-  --panel-2: #f4f8f4;
-  --text: #123524;
-  --muted: #557365;
-  --accent: #0c7d4f;
-  --accent-dim: #9ccdb3;
-  --amber: #b76e00;
-  --red: #b42318;
-  --line: #bcd3c4;
-  --glow: none;
-  --grid: rgba(12,125,79,.06);
-  --trace: rgba(12,125,79,.14);
-  --win-bg: #e4f5ea;
-  --warn-bg: #fff3dc;
-  --burn-bg: #fde7e7;
   color-scheme: light;
+  --bg: #f2f1ed; --side: #eae9e4; --panel: #fdfcf8; --raised: #e8e8e2;
+  --text: #202622; --secondary: #49534d; --muted: #626e65;
+  --accent: #166b40; --accent-ink: #fff;
+  --line: #d3d8d0; --line-strong: #737d74;
+  --amber: #86540d; --red: #ae332d;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #eef3ee; --panel: #ffffff; --panel-2: #f4f8f4; --text: #123524; --muted: #557365;
-    --accent: #0c7d4f; --accent-dim: #9ccdb3; --amber: #b76e00; --red: #b42318; --line: #bcd3c4;
-    --glow: none; --grid: rgba(12,125,79,.06); --trace: rgba(12,125,79,.14);
-    --win-bg: #e4f5ea; --warn-bg: #fff3dc; --burn-bg: #fde7e7; color-scheme: light;
+    color-scheme: light;
+    --bg: #f2f1ed; --side: #eae9e4; --panel: #fdfcf8; --raised: #e8e8e2;
+    --text: #202622; --secondary: #49534d; --muted: #626e65;
+    --accent: #166b40; --accent-ink: #fff;
+    --line: #d3d8d0; --line-strong: #737d74;
+    --amber: #86540d; --red: #ae332d;
   }
 }
-
 * { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
-  font: 15px/1.5 var(--sans);
-}
+html, body { min-height: 100%; }
+body { margin: 0; color: var(--text); background: var(--bg); font: 15px/1.5 var(--sans); }
 [hidden] { display: none !important; }
 h1, h2, p { margin: 0; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px);
-  opacity: .5; }
-:root[data-theme="light"] body::after, :root[data-theme="light"] body::after { display: none; }
+button, input { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .26; }
+body { isolation: isolate; }
 
-/* top bar */
-.top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 14px 18px 18px; background: linear-gradient(var(--bg) 60%, transparent); position: sticky; top: 0; z-index: 5; }
-.brand { display: flex; align-items: center; gap: 0.5em; min-width: 0; font-size: 20px; }
-.logo { display: block; width: 1.5em; height: 1.5em; flex: 0 0 auto; }
-.logo { display: block; flex: 0 0 auto; }
-.app-title { font: 700 1em/1 var(--mono); letter-spacing: .18em; color: var(--accent); text-shadow: var(--glow); white-space: nowrap; }
-/* level sidebar */
-.layout { display: grid; grid-template-columns: var(--side-w, 240px) minmax(0, 1fr); align-items: start; max-width: 1400px; margin: 0 auto; transition: grid-template-columns .25s ease; }
-.layout.collapsed { --side-w: 56px; }
-.side { position: sticky; top: 76px; min-width: 0; padding: 18px 8px 18px 18px; }
-.side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.side-title { font: 600 12px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+/* The shell is an instrument enclosure; the schematic is the active surface. */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 24px; background: var(--side); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo { display: block; width: 36px; height: 36px; flex: 0 0 auto; }
+.app-title { font: 600 18px/1.2 var(--sans); white-space: nowrap; }
+.top-right { display: flex; align-items: center; gap: 12px; }
+.progress { display: flex; align-items: center; gap: 8px; }
+.bar { width: 80px; height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.bar > span { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 240ms var(--ease); }
+#progress-text { color: var(--muted); font: 12px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: var(--side-w, 248px) minmax(0, 1fr); min-height: calc(100vh - 65px); max-width: 1560px; margin: 0 auto; }
+.layout.collapsed { --side-w: 64px; }
+.side { position: sticky; top: 65px; align-self: start; min-width: 0; min-height: calc(100vh - 65px); padding: 24px 16px; background: var(--side); border-right: 1px solid var(--line); }
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.side-title { font: 500 14px/1.4 var(--sans); color: var(--secondary); }
 .layout.collapsed .side-title, .layout.collapsed #levels { display: none; }
-.layout.collapsed .side { padding-left: 10px; }
-#levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: calc(100vh - 150px); overflow-y: auto; }
-#levels li { display: block; }
-#levels button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; font: 13px/1.3 var(--mono); text-align: left; }
-#levels button:hover:not(:disabled) { border-color: var(--line); }
-#levels button:disabled { opacity: .35; cursor: not-allowed; }
-#levels .lvl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.dot { width: 24px; height: 24px; display: grid; place-items: center; font: 600 11px var(--mono); color: var(--muted); }
-.dot.solved { color: var(--bg); background: var(--accent); border-radius: 3px; }
-.dot.current { color: var(--accent); }
-#levels button[aria-current="true"] { border-color: var(--accent); box-shadow: var(--glow); }
-#side-toggle { flex: 0 0 auto; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; font: 700 14px/1 var(--mono); display: grid; place-items: center; }
-.side-head { min-height: 28px; }
+.layout.collapsed .side { padding: 24px 12px; }
 .layout.collapsed .side-head { justify-content: center; }
-.layout.collapsed .side { padding-right: 8px; }
-.top-right { display: flex; justify-content: flex-end; }
-.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
-.bar { height: 2px; background: var(--line); }
-.bar > span { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: var(--glow); transition: width .4s ease; }
-#progress-text { display: none; }
+#side-toggle { width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0; }
+#levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: calc(100vh - 156px); overflow: auto; }
+#levels button { width: 100%; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--secondary); cursor: pointer; font: 400 13px/1.4 var(--sans); text-align: left; }
+#levels button:hover:not(:disabled) { background: var(--raised); }
+#levels button:disabled { color: var(--muted); cursor: not-allowed; }
+#levels .lvl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dot { width: 28px; height: 24px; display: grid; place-items: center; flex: 0 0 auto; color: var(--muted); font: 500 12px var(--mono); font-variant-numeric: tabular-nums; position: relative; }
+.dot.solved { color: var(--accent); }
+.dot.current { color: var(--accent); }
+.dot.current::after { content: ""; position: absolute; right: -4px; height: 16px; width: 2px; border-radius: 1px; background: var(--accent); }
+#levels button[aria-current="true"] { border-color: var(--line); background: var(--raised); color: var(--text); }
+#levels button:disabled .dot { opacity: .65; }
+.level-lock { width: 14px; height: 14px; margin-left: auto; flex: 0 0 auto; opacity: .8; }
 
-button.btn { font: 700 13px var(--mono); letter-spacing: .04em; padding: 10px 14px; min-height: 42px; border: 1px solid var(--accent-dim); border-radius: 4px; background: var(--panel-2); color: var(--text); cursor: pointer; transition: border-color .15s, box-shadow .15s, color .15s; }
-button.btn:hover:not(:disabled) { border-color: var(--accent); box-shadow: var(--glow); }
+button.btn { font: 500 14px/1.4 var(--sans); padding: 8px 16px; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); color: var(--text); cursor: pointer; transition: background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease); }
+button.btn:hover:not(:disabled) { border-color: var(--text); }
 button.btn:active:not(:disabled) { transform: translateY(1px); }
-button.btn:disabled { opacity: .4; cursor: not-allowed; }
-button.btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: var(--glow); }
-button.btn.primary:hover:not(:disabled) { color: var(--bg); }
-button.btn.next { border-color: var(--amber); color: var(--amber); }
-button.btn.icon { min-height: 48px; min-width: 48px; padding: 0; font-size: 22px; }
+button.btn:disabled { opacity: .45; cursor: not-allowed; }
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.btn.primary:hover:not(:disabled) { border-color: var(--text); }
+button.btn.next { color: var(--accent); border-color: var(--accent); }
+button.btn.icon { min-height: 40px; min-width: 40px; padding: 0; font-size: 22px; line-height: 1; }
+#theme { min-height: 36px; font-size: 13px; padding: 8px 12px; }
 
-/* full-screen level */
-.stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 18px; min-width: 0; }
-.board { display: grid; gap: 16px; min-width: 0; }
-.head { display: grid; gap: 6px; }
-.chip { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
-h2.title { font: 700 clamp(26px, 4vw, 38px)/1.1 var(--sans); }
-.story { color: var(--muted); max-width: 64ch; }
+.stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 24px; min-width: 0; }
+.stage > .btn.icon { margin-top: 36px; }
+.board { display: grid; gap: 12px; min-width: 0; }
+.head { display: grid; gap: 8px; padding: 0 0 8px; }
+.chip { font: 500 13px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+h2.title { font: 500 clamp(28px, 4vw, 38px)/1.15 var(--sans); letter-spacing: -.02em; }
+.story { color: var(--secondary); max-width: 72ch; }
 
-.screen { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 14px; box-shadow: inset 0 0 40px rgba(57,255,136,.04); }
-.screen-h { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
-pre.diagram { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 4px; overflow: auto; font: 14px/1.6 var(--mono); color: var(--text); }
+.screen { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.screen-h { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: var(--secondary); font: 500 14px/1.4 var(--sans); }
+.screen-h span + span { font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.schematic { background: var(--board); border: 1px solid var(--board-line); border-radius: 8px; overflow: auto; color: var(--board-ink); position: relative; }
+.schematic-fallback { margin: 0; padding: 24px; font: 14px/1.6 var(--mono); }
+.schematic svg { display: block; width: 100%; min-width: 540px; max-height: 240px; height: auto; }
+.schematic .wire { fill: none; stroke: var(--board-muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.schematic .part { fill: var(--board-part); stroke: var(--board-muted); stroke-width: 1.5; }
+.schematic .pin { fill: var(--board); stroke: var(--board-muted); stroke-width: 2; }
+.schematic .diagram-label { fill: var(--board-ink); font: 500 14px var(--mono); }
+.schematic .diagram-meta { fill: var(--board-muted); font: 12px var(--mono); }
+.schematic[data-state="win"] .wire, .schematic[data-state="win"] .part, .schematic[data-state="win"] .pin { stroke: var(--board-accent); }
+.schematic[data-state="burn"] .wire, .schematic[data-state="burn"] .part, .schematic[data-state="burn"] .pin { stroke: var(--board-fault); }
+.schematic[data-state="warn"] .wire { stroke: var(--board-warn); }
+.schematic .wire, .schematic .part, .schematic .pin { transition: stroke 180ms var(--ease); }
 
-.rig { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
-.door { position: relative; width: 96px; height: 120px; border: 2px solid var(--accent-dim); border-bottom: 0; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(90deg, rgba(57,255,136,.06) 0 6px, transparent 6px 12px); overflow: hidden; perspective: 500px; }
-.door .leaf { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--accent-dim) 0 12px, #134a2e 12px 14px); transform-origin: left center; transition: transform 1s cubic-bezier(.4,.1,.3,1); }
-.door .leaf::after { content: ""; position: absolute; right: 12px; top: 56%; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: var(--glow); }
-.door.open .leaf { transform: rotateY(-75deg); }
-.door-cap { margin-top: 6px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.lamp { display: flex; align-items: center; gap: 12px; }
-.led { width: 60px; height: 60px; display: block; flex: 0 0 auto; }
-.led .halo { opacity: 0; transition: opacity .3s ease; }
-.led .dome { fill: #1f3a2d; transition: fill .3s ease; }
-.lamp.on .halo { opacity: 1; animation: glow 2.4s ease-in-out infinite; }
-.lamp.on .dome { fill: url(#domeOn); }
-.lamp.dead .dome { fill: #4a1313; }
-@keyframes glow { 50% { opacity: .55; } }
-.lamp-text strong { display: block; font: 700 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.lamp-text small { color: var(--muted); font: 13px var(--mono); }
-
-.meter { display: grid; gap: 8px; min-width: 220px; }
-.readout { font: 700 46px/1 var(--mono); color: var(--accent); text-shadow: var(--glow); display: flex; align-items: baseline; gap: 6px; }
-.readout span { font-size: 15px; color: var(--muted); text-shadow: none; }
-.gauge { position: relative; height: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel-2); overflow: hidden; }
-.gauge .safe { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 50%; background: var(--accent-dim); }
-.gauge .needle { position: absolute; top: -3px; bottom: -3px; left: 0; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: var(--glow); transition: left .5s cubic-bezier(.3,1.4,.5,1); }
-.scale { position: relative; height: 14px; font: 10px var(--mono); color: var(--muted); }
+.rig { display: grid; grid-template-columns: minmax(100px, 120px) minmax(132px, .9fr) minmax(180px, 1.5fr); gap: 16px; align-items: center; }
+.door-unit { display: grid; justify-items: start; gap: 8px; }
+.door { position: relative; width: 80px; height: 88px; border: 5px solid #777e78; border-bottom: 0; border-radius: 5px 5px 0 0; background: #1a211c; overflow: hidden; perspective: 420px; }
+.door .leaf { position: absolute; inset: 0; background: #515955; border: 1px solid #89918a; transform-origin: left center; transition: transform 480ms var(--ease); }
+.door .leaf::before { content: ""; position: absolute; inset: 8px 10px; border: 1px solid #808982; }
+.door .leaf::after { content: ""; position: absolute; right: 8px; top: 48%; width: 4px; height: 16px; background: #b8bdb6; border-radius: 2px; }
+.door.open { background: #284b35; }
+.door.open .leaf { transform: rotateY(-76deg); }
+.door-cap { font: 500 13px/1.4 var(--sans); color: var(--secondary); }
+.door-cap span { display: block; color: var(--muted); font: 12px var(--mono); }
+.lamp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.led { width: 44px; height: 44px; display: block; flex: 0 0 auto; }
+.led .halo { opacity: 0; }
+.led .dome { fill: #435047; transition: fill 180ms var(--ease); }
+.lamp.on .dome { fill: #72dd9e; }
+.lamp.dead .dome { fill: #d56c62; }
+.lamp-text strong { display: block; font: 500 14px/1.4 var(--sans); }
+.lamp-text small { display: block; color: var(--muted); font: 12px/1.5 var(--mono); }
+.meter { display: grid; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); }
+.meter-title { color: var(--muted); font-size: 12px; }
+.readout { font: 500 28px/1.15 var(--mono); font-variant-numeric: tabular-nums; color: var(--text); display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+.readout span { font-size: 13px; color: var(--muted); }
+.gauge { position: relative; height: 8px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--panel); overflow: hidden; }
+.gauge .safe { position: absolute; top: 0; bottom: 0; left: 16.67%; width: 50%; background: var(--accent); opacity: .35; }
+.gauge .needle { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--text); }
+.scale { position: relative; height: 16px; font: 10px var(--mono); color: var(--muted); }
 .scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .scale span:first-child { transform: none; }
 .scale span:last-child { transform: translateX(-100%); }
-.note { font: 12px var(--mono); color: var(--muted); }
+.note { font: 12px/1.5 var(--sans); color: var(--secondary); }
 
-.controls { display: grid; gap: 10px; }
+.controls { display: grid; gap: 16px; }
 .control { display: grid; gap: 8px; }
-.control > .label { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.control > .label { font: 500 13px/1.4 var(--sans); color: var(--secondary); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.choice { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; min-height: 42px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); color: var(--text); font: 600 14px var(--mono); cursor: pointer; }
-.choice::before { content: ""; width: 22px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #c59a4a, #7a5a26); }
-.choice:hover { border-color: var(--accent-dim); }
-.choice[aria-checked="true"] { border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); }
-.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 8px 12px; min-height: 42px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); cursor: pointer; font: 600 13px var(--mono); }
+.choice { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); color: var(--text); font: 500 14px/1.4 var(--mono); cursor: pointer; }
+.choice:hover { border-color: var(--text); }
+.choice[aria-checked="true"] { border-color: var(--accent); color: var(--accent); }
+.choice::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: 0; }
+.choice[aria-checked="true"]::after { opacity: 1; }
+.choice svg { width: 24px; height: 16px; flex: 0 0 auto; color: var(--secondary); }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 8px 12px; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raised); cursor: pointer; font: 500 13px/1.4 var(--mono); }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.track { position: relative; width: 40px; height: 20px; border: 1px solid var(--accent-dim); border-radius: 2px; background: var(--bg); }
-.track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: var(--muted); transition: transform .15s; }
-.switch input:checked + .track::after { transform: translateX(20px); background: var(--accent); box-shadow: var(--glow); }
-.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tl { color: var(--text); }
-.slider-row { display: flex; align-items: center; gap: 10px; }
-input[type="range"] { accent-color: var(--accent); width: min(300px, 100%); }
-.slider-val { font: 600 14px var(--mono); min-width: 3.5rem; }
+.track { position: relative; width: 40px; height: 24px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--panel); }
+.track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 2px; background: var(--muted); transition: transform 150ms var(--ease), background 150ms var(--ease); }
+.switch input:checked + .track::after { transform: translateX(16px); background: var(--accent); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+input[type="range"] { accent-color: var(--accent); width: min(320px, 100%); min-width: 0; min-height: 32px; }
+.slider-val { font: 500 14px var(--mono); min-width: 56px; font-variant-numeric: tabular-nums; }
 
-.result { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); border-left: 3px solid var(--line); }
-.result.win { border-left-color: var(--accent); background: var(--win-bg); }
-.result.warn { border-left-color: var(--amber); background: var(--warn-bg); }
-.result.burn { border-left-color: var(--red); background: var(--burn-bg); }
-.badge { justify-self: start; padding: 3px 8px; border: 1px solid var(--muted); border-radius: 3px; font: 700 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.result.win .badge { color: var(--accent); border-color: var(--accent); }
-.result.warn .badge { color: var(--amber); border-color: var(--amber); }
-.result.burn .badge { color: var(--red); border-color: var(--red); }
-.result-msg { font: 600 16px/1.4 var(--sans); }
-.extra { font: 13px var(--mono); color: var(--muted); }
-.result.shake { animation: shake .42s; }
-@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.result { display: grid; gap: 4px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); border-left: 3px solid var(--line-strong); }
+.result.win { border-left-color: var(--accent); }
+.result.warn, .result.off { border-left-color: var(--amber); }
+.result.burn { border-left-color: var(--red); }
+.badge { font: 500 13px/1.5 var(--sans); color: var(--muted); }
+.result.win .badge { color: var(--accent); }
+.result.warn .badge, .result.off .badge { color: var(--amber); }
+.result.burn .badge { color: var(--red); }
+.result-msg { font: 500 15px/1.5 var(--sans); }
+.extra { font: 13px/1.5 var(--mono); color: var(--secondary); }
+.extra:empty { display: none; }
+.hint { padding: 16px 20px; border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 12px; color: var(--text); background: var(--panel); font: 14px/1.5 var(--sans); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.actions .btn.primary { min-width: 144px; }
+.actions .btn.next { margin-left: auto; }
 
-.hint { padding: 12px 14px; border: 1px dashed var(--amber); border-radius: 4px; color: var(--amber); font: 14px/1.5 var(--mono); }
-
-.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.actions .btn { flex: 1 1 130px; max-width: 200px; }
-
+@media (max-width: 1040px) {
+  .stage { padding: 24px 16px; gap: 8px; }
+  .rig { grid-template-columns: minmax(88px, 120px) minmax(0, 1fr); }
+  .meter { grid-column: 1 / -1; }
+}
 @media (max-width: 760px) {
-  .top { grid-template-columns: 1fr; justify-items: center; }
-  .top-right { justify-content: center; }
-  .stage { grid-template-columns: 1fr; padding: 12px; }
-  .layout, .layout.collapsed { grid-template-columns: minmax(0, 1fr); --side-w: 1fr; }
-  .side, .layout.collapsed .side { position: static; padding: 10px 12px 0; }
-  #levels { display: flex; overflow-x: auto; max-height: none; padding-bottom: 6px; }
+  .top { min-height: 64px; padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+  .top-right { gap: 8px; }
+  .app-title { font-size: 16px; }
+  .logo { width: 32px; height: 32px; }
+  .bar { display: none; }
+  .layout, .layout.collapsed { grid-template-columns: minmax(0, 1fr); }
+  .side, .layout.collapsed .side { position: static; min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+  .side-head { margin-bottom: 8px; }
+  .layout.collapsed .side-head { justify-content: flex-start; margin: 0; }
+  #levels { display: flex; gap: 4px; overflow-x: auto; max-height: none; padding: 4px; }
   #levels li { flex: 0 0 auto; }
-  #levels button { width: auto; }
+  #levels button { width: auto; min-height: 44px; padding: 4px 8px; }
   #levels .lvl-name { display: none; }
   .layout.collapsed #levels { display: none; }
+  .stage { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
   .stage > button.btn.icon { display: none; }
-  .brand { font-size: 15px; }
-  .readout { font-size: 38px; }
+  .screen { padding: 16px; }
+  .schematic svg { min-width: 540px; max-height: none; }
+  .actions .btn.next { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -224,13 +240,12 @@ input[type="range"] { accent-color: var(--accent); width: min(300px, 100%); }
       <circle cx="162" cy="30" r="22" fill="#ffb000" opacity="0.25"/>
       <circle cx="162" cy="30" r="13" fill="#ffb000"/>
     </svg>
-    <h1 class="app-title">CIRCUIT ESCAPE</h1>
+    <h1 class="app-title">Circuit Escape</h1>
   </div>
   <div class="top-right">
-    <button class="btn" id="theme" type="button">☾ Dark</button>
+    <div class="progress"><span id="progress-text"></span><div class="bar" aria-hidden="true"><span id="progress-bar"></span></div></div>
+    <button class="btn" id="theme" type="button">Dark mode</button>
   </div>
-  <div class="progress bar" aria-hidden="true"><span id="progress-bar"></span></div>
-  <span id="progress-text" hidden></span>
 </header>
 
 <div class="layout" id="layout">
@@ -253,12 +268,12 @@ input[type="range"] { accent-color: var(--accent); width: min(300px, 100%); }
     </div>
 
     <section class="screen" aria-label="Circuit">
-      <div class="screen-h"><span>Schematic</span><span>Door circuit</span></div>
-      <pre class="diagram" id="diagram"></pre>
+      <div class="screen-h"><span>Circuit schematic</span><span id="circuit-state">Ready to test</span></div>
+      <div class="schematic" id="diagram" tabindex="0" aria-label="Circuit schematic"></div>
       <div class="rig">
-        <div>
+        <div class="door-unit">
           <div class="door" id="door" aria-hidden="true"><div class="leaf"></div></div>
-          <p class="door-cap">Door</p>
+          <p class="door-cap">Door <span id="door-state">Locked</span></p>
         </div>
         <div class="lamp" id="lamp">
           <svg class="led" viewBox="0 0 80 80" aria-hidden="true">
@@ -275,33 +290,34 @@ input[type="range"] { accent-color: var(--accent); width: min(300px, 100%); }
           <div class="lamp-text"><strong>Door LED</strong><small id="lamp-label">Off</small></div>
         </div>
         <div class="meter">
-          <div class="readout" id="readout" aria-live="polite">—<span>mA</span></div>
-          <div class="gauge" aria-hidden="true"><div class="safe"></div><div class="needle" id="needle"></div></div>
-          <div class="scale" aria-hidden="true"><span style="left:0">0</span><span style="left:16.67%">5</span><span style="left:66.67%">20</span><span style="left:100%">30 mA</span></div>
-          <p class="note">Safe window 5–20 mA. 30 mA burns the LED.</p>
+          <p class="meter-title" id="meter-title">LED current</p>
+          <div class="readout" id="readout">—<span id="meter-unit">mA</span></div>
+          <div class="gauge" id="gauge" aria-hidden="true"><div class="safe"></div><div class="needle" id="needle"></div></div>
+          <div class="scale" id="scale" aria-hidden="true"><span style="left:0">0</span><span style="left:16.67%">5</span><span style="left:66.67%">20</span><span style="left:100%">30 mA</span></div>
+          <p class="note" id="meter-note">Safe window 5–20 mA. At 30 mA the LED burns out.</p>
         </div>
       </div>
     </section>
 
     <section class="screen" aria-label="Parts">
-      <div class="screen-h"><span>Parts</span></div>
+      <div class="screen-h"><span>Repair controls</span></div>
       <div class="controls" id="controls"></div>
     </section>
 
-    <div class="result idle" id="result" role="status" aria-live="polite">
+    <div class="actions">
+      <button class="btn primary" id="check" type="button">Check circuit</button>
+      <button class="btn" id="hint-btn" type="button">Hint</button>
+      <button class="btn" id="reset" type="button">Reset</button>
+      <button class="btn next" id="next" type="button" hidden>Next level</button>
+    </div>
+
+    <div class="result idle" id="result" role="status" aria-live="polite" aria-atomic="true">
       <span class="badge" id="badge">Waiting</span>
       <p class="result-msg" id="result-msg"></p>
       <span class="extra" id="result-extra"></span>
     </div>
 
     <div class="hint" id="hint-box" role="status" aria-live="polite" hidden></div>
-
-    <div class="actions">
-      <button class="btn primary" id="check" type="button">Check circuit</button>
-      <button class="btn" id="hint-btn" type="button">Hint</button>
-      <button class="btn" id="reset" type="button">Reset</button>
-      <button class="btn next" id="next" type="button" hidden>Next level →</button>
-    </div>
   </div>
 
   <button class="btn icon" id="next-arrow" type="button" aria-label="Next level">›</button>
@@ -334,13 +350,15 @@ function ledResult(mA) {
   if (ge(mA, 30))     return R.burn('Burned out. Too much current.', extra);
   if (mA > 20 + EPS)  return R.warn('Too bright. Try a bigger resistor.', extra);
   if (mA < 5 - EPS)   return R.warn('Too dim. Try a smaller resistor.', extra);
-  return R.win('Lit and safe. The door opens!', extra);
+  return R.win('Lit and safe. The door opens.', extra);
 }
 
 // ---------- 20 levels ----------
 const LEVELS = [
 {
   title: 'Lights On',
+  schematic: 'lights-on',
+  meter: 'current',
   story: 'The door’s LED burned out because it had no resistor. Pick one to save it.',
   diagram: '9 V ──[ R ]──▶|── LED ── door',
   controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [220, 10, 100, 470], fmt: ohm, def: 220 }],
@@ -348,6 +366,8 @@ const LEVELS = [
 },
 {
   title: 'Dim Lamp',
+  schematic: 'dim-lamp',
+  meter: 'current',
   story: 'A 5 V lamp runs on an LED. Choose the resistor that lights it safely.',
   diagram: '5 V ──[ R ]──▶|── LED',
   controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [470, 47, 10, 100], fmt: ohm, def: 47 }],
@@ -355,6 +375,8 @@ const LEVELS = [
 },
 {
   title: 'Current Limit',
+  schematic: 'current-limit',
+  meter: 'current',
   story: 'A 3.3 V sensor board drives an LED. Pick a resistor that protects it.',
   diagram: '3.3 V ──[ R ]──▶|── LED',
   controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [1000, 47, 220], fmt: ohm, def: 47 }],
@@ -362,6 +384,7 @@ const LEVELS = [
 },
 {
   title: 'Two Switches',
+  schematic: 'two-switches',
   story: 'The door needs both switches closed to open.',
   diagram: '9 V ── [ A ] ── [ B ] ── door ── 0 V',
   controls: [
@@ -374,6 +397,7 @@ const LEVELS = [
 },
 {
   title: 'Either Way',
+  schematic: 'either-way',
   story: 'Either switch alone should open the door.',
   diagram: '9 V ──┬── [ A ] ──┬── door ── 0 V\n      └── [ B ] ──┘',
   controls: [
@@ -386,6 +410,7 @@ const LEVELS = [
 },
 {
   title: 'Three Switches',
+  schematic: 'three-switches',
   story: 'The safe needs all three switches closed.',
   diagram: '9 V ── [ A ] ── [ B ] ── [ C ] ── safe ── 0 V',
   controls: [
@@ -399,6 +424,7 @@ const LEVELS = [
 },
 {
   title: 'Battery Stack',
+  schematic: 'battery-stack',
   story: 'The motor needs between 4.5 and 5.5 V to turn the door. Stack batteries in series to reach it.',
   diagram: '[1.5 V]──[1.5 V]──…──[ motor ]── 0 V',
   controls: [{ id: 'n', type: 'select', label: 'Batteries', options: [3, 1, 2, 4], fmt: n => `${n} × 1.5 V`, def: 1 }],
@@ -412,6 +438,7 @@ const LEVELS = [
 },
 {
   title: 'Motor Speed',
+  schematic: 'motor-speed',
   story: 'The 30 Ω motor needs 0.1 to 0.2 A to open the door at full speed. Add a series resistor to control the current.',
   diagram: '9 V ──[ R ]──[ 30 Ω motor ]── 0 V',
   controls: [{ id: 'r', type: 'select', label: 'Series resistor', options: [30, 10, 100, 0], fmt: ohm, def: 0 }],
@@ -426,6 +453,7 @@ const LEVELS = [
 },
 {
   title: 'Voltage Divider',
+  schematic: 'voltage-divider',
   story: 'The sensor needs 3 to 4 V. The 10 kΩ resistor and R2 split the 9 V supply, and the sensor reads across R2.',
   diagram: '9 V ──[ 10 kΩ ]──┬── output\n                 │\n                [ R2 ]\n                 │\n                0 V',
   controls: [{ id: 'r2', type: 'select', label: 'R2', options: [4.7, 10, 22, 1, 6.8], fmt: kohm, def: 1 }],
@@ -439,6 +467,7 @@ const LEVELS = [
 },
 {
   title: 'Fuse Choice',
+  schematic: 'fuse-choice',
   story: 'The load normally draws 0.4 A, and the wire is rated for 0.8 A. Pick a fuse that survives normal use but protects the wire.',
   diagram: '9 V ──[ fuse ]──[ load ]── 0 V',
   controls: [{ id: 'f', type: 'select', label: 'Fuse', options: [0.5, 1, 0.25, 5], fmt: amp, def: 0.25 }],
@@ -450,6 +479,7 @@ const LEVELS = [
 },
 {
   title: 'Hidden Short',
+  schematic: 'hidden-short',
   story: 'One wire bypasses the LED and shorts the battery. Cut the right wire.',
   diagram: '9 V ─┬─ A: LED ───┬── 0 V\n      ├─ B: bypass ┤  ← the short\n      └─ C: switch ──┘',
   controls: [{
@@ -464,6 +494,7 @@ const LEVELS = [
 },
 {
   title: 'Reverse Polarity',
+  schematic: 'reverse-polarity',
   story: 'The LED is dark. Check which way it faces.',
   diagram: '9 V ──[ 220 Ω ]──▶|── 0 V\n              LED direction',
   controls: [{
@@ -473,11 +504,12 @@ const LEVELS = [
     def: 'reverse',
   }],
   check: v => v.orient === 'forward'
-    ? R.win('The LED lights up. The door opens!')
+    ? R.win('The LED lights up. The door opens.')
     : R.off('The LED stays dark. It is facing the wrong way.'),
 },
 {
   title: 'Light at Night',
+  schematic: 'light-at-night',
   story: 'The door should open only in the dark. Set the light level so the sensor turns the door on at night.',
   diagram: '[ light sensor ] ──▶ door driver ──▶ door',
   controls: [{ id: 'light', type: 'slider', label: 'Room light', def: 50 }],
@@ -487,6 +519,7 @@ const LEVELS = [
 },
 {
   title: 'Porch Timer',
+  schematic: 'porch-timer',
   story: 'The porch light must stay on for 3 to 4 seconds. Pick R and C. Delay ≈ 0.693 × R × C.',
   diagram: '9 V ──[ R ]──┬── timer node\n                  │\n                 [ C ]\n                  │\n                 0 V',
   controls: [
@@ -503,6 +536,7 @@ const LEVELS = [
 },
 {
   title: 'Inverter',
+  schematic: 'inverter',
   story: 'The sensor is OFF, so the door should be ON. Pick the gate that flips the signal.',
   diagram: 'sensor (OFF) ──[ gate ]──▶ door',
   controls: [{
@@ -517,6 +551,7 @@ const LEVELS = [
 },
 {
   title: 'Exact Match',
+  schematic: 'exact-match',
   story: 'The door opens only when exactly one switch is closed. Pick the gate that matches.',
   diagram: 'A ──┐\n    [ gate ]──▶ door\nB ──┘',
   controls: [
@@ -541,6 +576,8 @@ const LEVELS = [
 },
 {
   title: 'Shared LEDs',
+  schematic: 'shared-leds',
+  meter: 'current',
   story: 'Two identical LEDs share one resistor in parallel, so the current splits between them. Each needs 5 to 20 mA.',
   diagram: '9 V ──[ R ]──┬──▶|── 0 V\n                 └──▶|── 0 V',
   controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 1000, 470], fmt: ohm, def: 100 }],
@@ -548,6 +585,8 @@ const LEVELS = [
 },
 {
   title: 'Two LEDs in a Row',
+  schematic: 'series-leds',
+  meter: 'current',
   story: 'Two LEDs in series use 4 V together. The resistor gets the rest of the 9 V.',
   diagram: '9 V ──[ R ]──▶|──▶|── 0 V',
   controls: [{ id: 'r', type: 'select', label: 'Resistor', options: [100, 470, 220], fmt: ohm, def: 100 }],
@@ -555,6 +594,7 @@ const LEVELS = [
 },
 {
   title: 'Keycard Vault',
+  schematic: 'keycard-vault',
   story: 'The vault opens with keycards A and B together, or with the master key C.',
   diagram: 'A ──┬── [ AND ] ──┐\nB ──┘               ├── vault\nC ─────────────────┘',
   controls: [
@@ -563,11 +603,13 @@ const LEVELS = [
     { id: 'c', type: 'toggle', label: 'Master key C' },
   ],
   check: v => ((v.a && v.b) || v.c)
-    ? R.win('The vault opens!')
+    ? R.win('The vault opens.')
     : R.off('Still locked. Use A and B together, or the master key C.'),
 },
 {
   title: 'Final Power',
+  schematic: 'final-power',
+  meter: 'current',
   story: 'Last job. Power the vault LED with a battery stack and resistor that keep it at 5 to 20 mA.',
   diagram: '[ batteries ]──[ R ]──▶|── 0 V',
   controls: [
@@ -647,20 +689,206 @@ function buildList() {
     const dot = document.createElement('span');
     const isSolved = solved.has(i);
     dot.className = 'dot' + (isSolved ? ' solved' : i === current ? ' current' : '');
-    dot.textContent = isSolved ? '✓' : b.disabled ? '🔒' : String(i + 1);
+    dot.textContent = isSolved ? '✓' : String(i + 1).padStart(2, '0');
+    dot.setAttribute('aria-hidden', 'true');
+    b.setAttribute('aria-label', `Room ${i + 1}: ${lv.title}${isSolved ? ', solved' : b.disabled ? ', locked' : ''}`);
 
     const name = document.createElement('span');
     name.className = 'lvl-name';
     name.textContent = lv.title;
 
     b.append(dot, name);
+    if (b.disabled) {
+      const lock = document.createElement('span');
+      lock.className = 'level-lock';
+      lock.setAttribute('aria-hidden', 'true');
+      lock.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+      b.appendChild(lock);
+    }
     li.appendChild(b);
     ol.appendChild(li);
   });
 
   const pct = Math.round((solved.size / TOTAL) * 100);
-  $('progress-bar').style.width = pct + '%';
-  $('progress-text').textContent = `${solved.size} / ${TOTAL}`;
+  $('progress-bar').style.transform = `scaleX(${pct / 100})`;
+  $('progress-text').textContent = `${solved.size}/${TOTAL} solved`;
+}
+
+
+/* Schematics use the existing room topology and show the chosen parts.
+   Only a circuit check changes the diagram's result color. */
+function renderSchematic(state = 'idle') {
+  const parts = [];
+  const lv = LEVELS[current];
+  const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const wire = d => parts.push('<path class="wire" d="' + d + '"/>');
+  const pin = (x, y) => parts.push('<circle class="pin" cx="' + x + '" cy="' + y + '" r="4"/>');
+  const label = (x, y, value, meta = false) => parts.push('<text class="diagram-' + (meta ? 'meta' : 'label') + '" x="' + x + '" y="' + y + '" text-anchor="middle">' + escape(value) + '</text>');
+  const terminal = (x, y, value) => {
+    pin(x, y);
+    const margin = value.length * 4.3 + 8;
+    label(Math.max(margin, Math.min(640 - margin, x)), y - 18, value);
+  };
+  const component = (x, y, type, name, value) => {
+    const left = x - 42, right = x + 42;
+    wire('M' + left + ' ' + y + ' H' + (x - 30) + ' M' + (x + 30) + ' ' + y + ' H' + right);
+    if (type === 'switch') {
+      pin(x - 30, y); pin(x + 30, y);
+      wire('M' + (x - 30) + ' ' + y + ' L' + (x + 30) + ' ' + (value ? y : y - 24));
+    } else if (type === 'wire') {
+      wire('M' + (x - 30) + ' ' + y + ' H' + (x + 30));
+    } else if (type === 'resistor') {
+      parts.push('<rect class="part" x="' + (x - 30) + '" y="' + (y - 10) + '" width="60" height="20" rx="2"/>');
+    } else if (type === 'capacitor') {
+      wire('M' + (x - 30) + ' ' + y + ' H' + (x - 5) + ' M' + (x + 5) + ' ' + y + ' H' + (x + 30) + ' M' + (x - 5) + ' ' + (y - 16) + ' V' + (y + 16) + ' M' + (x + 5) + ' ' + (y - 16) + ' V' + (y + 16));
+    } else if (type === 'led' || type === 'reverse') {
+      const direction = type === 'reverse' ? -1 : 1;
+      wire('M' + (x - 30) + ' ' + y + ' H' + (x - 16) + ' M' + (x + 16) + ' ' + y + ' H' + (x + 30));
+      parts.push('<path class="part" d="M' + (x - direction * 15) + ' ' + (y - 16) + ' V' + (y + 16) + ' L' + (x + direction * 15) + ' ' + y + ' Z"/>');
+      wire('M' + (x + direction * 15) + ' ' + (y - 16) + ' V' + (y + 16));
+      wire('M' + (x + 5) + ' ' + (y - 22) + ' l8 -8 m-3 0 h3 v3 M' + (x + 16) + ' ' + (y - 22) + ' l8 -8 m-3 0 h3 v3');
+    } else if (type === 'motor') {
+      wire('M' + (x - 30) + ' ' + y + ' H' + (x - 20) + ' M' + (x + 20) + ' ' + y + ' H' + (x + 30));
+      parts.push('<circle class="part" cx="' + x + '" cy="' + y + '" r="20"/>');
+      label(x, y + 5, 'M');
+    } else {
+      parts.push('<rect class="part" x="' + (x - 30) + '" y="' + (y - 18) + '" width="60" height="36" rx="4"/>');
+      label(x, y + 5, type === 'battery' ? '+  −' : type === 'fuse' ? 'F' : type === 'gate' ? value : type === 'sensor' ? 'S' : name === 'Door driver' ? 'DRV' : name);
+    }
+    if (name) label(x, y + 42, name, true);
+    if (value !== undefined && type !== 'switch' && type !== 'gate') label(x, y + 60, value);
+    if (type === 'switch') label(x, y + 60, value ? 'Closed' : 'Open');
+  };
+  const selected = id => {
+    const c = lv.controls.find(control => control.id === id);
+    return c && c.fmt ? c.fmt(values[id]) : values[id];
+  };
+  const series = (input, output, items, y = 86) => {
+    const start = 34, end = 606;
+    terminal(start, y, input); terminal(end, y, output);
+    let last = start;
+    items.forEach((item, i) => {
+      const x = start + (end - start) * (i + 1) / (items.length + 1);
+      wire('M' + last + ' ' + y + ' H' + (x - 42));
+      component(x, y, ...item);
+      last = x + 42;
+    });
+    wire('M' + last + ' ' + y + ' H' + end);
+  };
+  const resistor = (id = 'r', name = 'Resistor') => ['resistor', name, selected(id)];
+  const led = ['led', 'LED'];
+  const sw = (id, name) => ['switch', name, values[id]];
+  let height = 188;
+
+  switch (lv.schematic) {
+    case 'lights-on': series('9 V', 'Door', [resistor(), led]); break;
+    case 'dim-lamp': series('5 V', 'Lamp', [resistor(), led]); break;
+    case 'current-limit': series('3.3 V', 'LED', [resistor(), led]); break;
+    case 'two-switches': series('9 V', 'Door', [sw('a', 'Switch A'), sw('b', 'Switch B')]); break;
+    case 'either-way':
+      height = 272;
+      terminal(34, 116, '9 V'); terminal(606, 116, 'Door');
+      wire('M34 116 H128 V52 H278 M362 52 H512 V116 H606 M128 116 V168 H278 M362 168 H512 V116');
+      component(320, 52, ...sw('a', 'Switch A'));
+      component(320, 168, ...sw('b', 'Switch B'));
+      pin(128, 116); pin(512, 116); break;
+    case 'three-switches': series('9 V', 'Safe', [sw('a', 'Switch A'), sw('b', 'Switch B'), sw('c', 'Switch C')]); break;
+    case 'battery-stack': series('Supply', '0 V', [['battery', 'Battery stack', selected('n')], ['motor', 'Door motor']]); break;
+    case 'motor-speed': series('9 V', '0 V', [resistor(), ['motor', 'Motor', '30 Ω']]); break;
+    case 'voltage-divider': case 'porch-timer': {
+      height = 272;
+      terminal(34, 68, '9 V'); terminal(606, 68, lv.schematic === 'voltage-divider' ? 'Output' : 'Timer node');
+      wire('M34 68 H170 M254 68 H606 M416 68 V124 M416 208 V244');
+      component(212, 68, ...(lv.schematic === 'voltage-divider' ? ['resistor', 'R1', '10 kΩ'] : resistor('r', 'R')));
+      pin(416, 68);
+      // Rotate the second component's vertical wire and shape, leaving its labels horizontal.
+      if (lv.schematic === 'voltage-divider') {
+        parts.push('<rect class="part" x="406" y="134" width="20" height="64" rx="2"/>');
+        wire('M416 124 V134 M416 198 V208');
+      } else {
+        wire('M416 124 V154 M396 154 H436 M396 178 H436 M416 178 V208');
+      }
+      label(466, 162, lv.schematic === 'voltage-divider' ? 'R2' : 'C', true);
+      label(466, 182, selected(lv.schematic === 'voltage-divider' ? 'r2' : 'c'));
+      pin(416, 244); label(445, 248, '0 V'); break;
+    }
+    case 'fuse-choice': series('9 V', '0 V', [['fuse', 'Fuse', selected('f')], ['block', 'Load']]); break;
+    case 'hidden-short': {
+      height = 312;
+      terminal(34, 144, '9 V'); terminal(606, 144, '0 V');
+      wire('M34 144 H136 V44 H278 M362 44 H504 V144 H606 M136 144 V244 H278 M362 244 H504 V144 M136 144 H278 M362 144 H504');
+      const cut = values.cut;
+      if (cut === 'A') { pin(278, 44); pin(362, 44); label(320, 49, 'A: Cut'); }
+      else component(320, 44, 'led', 'A: LED');
+      if (cut === 'B') { pin(278, 144); pin(362, 144); label(320, 149, 'B: Cut'); }
+      else { wire('M278 144 H362'); label(320, 166, 'B: bypass', true); }
+      if (cut === 'C') { pin(278, 244); pin(362, 244); label(320, 249, 'C: Cut'); }
+      else component(320, 244, 'switch', 'C: switch', false);
+      pin(136, 144); pin(504, 144); break;
+    }
+    case 'reverse-polarity': series('9 V', '0 V', [['resistor', 'Resistor', '220 Ω'], [values.orient === 'reverse' ? 'reverse' : 'led', 'LED', selected('orient')]]); break;
+    case 'light-at-night': series('Light', 'Door', [['sensor', 'Light sensor', selected('light') + '%'], ['block', 'Door driver']]); break;
+    case 'inverter': series('Sensor off', 'Door', [[values.gate === 'wire' ? 'wire' : 'gate', 'Signal path', values.gate === 'wire' ? 'Straight wire' : values.gate.toUpperCase()]]); break;
+    case 'exact-match': {
+      height = 224;
+      terminal(34, 56, 'A'); terminal(34, 128, 'B'); terminal(606, 92, 'Door');
+      wire('M34 56 H250 V76 H290 M34 128 H250 V108 H290 M350 92 H606');
+      parts.push('<rect class="part" x="290" y="56" width="60" height="72" rx="4"/>');
+      label(320, 97, selected('gate'));
+      label(86, 80, values.a ? 'Closed' : 'Open', true);
+      label(86, 152, values.b ? 'Closed' : 'Open', true);
+      break;
+    }
+    case 'shared-leds':
+      height = 272;
+      terminal(34, 116, '9 V'); terminal(606, 116, '0 V');
+      wire('M34 116 H130 M214 116 H282 V52 H402 M486 52 H540 V116 H606 M282 116 V168 H402 M486 168 H540 V116');
+      component(172, 116, ...resistor());
+      component(444, 52, 'led', 'LED 1');
+      component(444, 168, 'led', 'LED 2');
+      pin(282, 116); pin(540, 116); break;
+    case 'series-leds': series('9 V', '0 V', [resistor(), ['led', 'LED 1'], ['led', 'LED 2']]); break;
+    case 'keycard-vault': {
+      height = 256;
+      terminal(34, 42, 'A'); terminal(34, 98, 'B'); terminal(34, 194, 'C'); terminal(606, 136, 'Vault');
+      wire('M34 42 H220 V52 H250 M34 98 H220 V88 H250 M310 70 H442 V116 H472 M34 194 H442 V156 H472 M532 136 H606');
+      parts.push('<rect class="part" x="250" y="42" width="60" height="56" rx="4"/><rect class="part" x="472" y="108" width="60" height="56" rx="4"/>');
+      label(280, 75, 'AND'); label(502, 141, 'OR');
+      label(86, 66, values.a ? 'Active' : 'Inactive', true);
+      label(86, 122, values.b ? 'Active' : 'Inactive', true);
+      label(86, 218, values.c ? 'Active' : 'Inactive', true);
+      break;
+    }
+    case 'final-power': series('Supply', '0 V', [['battery', 'Battery stack', selected('n')], resistor(), led]); break;
+    default: break;
+  }
+  const diagram = $('diagram');
+  diagram.dataset.state = state;
+  $('circuit-state').textContent = { idle: 'Ready to test', win: 'Circuit passed', warn: 'Check readings', off: 'Circuit not passed', burn: 'Fault detected' }[state];
+  if (!parts.length) {
+    const fallback = document.createElement('pre');
+    fallback.className = 'schematic-fallback';
+    fallback.textContent = lv.diagram;
+    diagram.replaceChildren(fallback);
+    return;
+  }
+  diagram.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ' + height + '" role="img" aria-label="' + escape(lv.diagram) + '">' +
+    '<defs><pattern id="schematic-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8" fill="#527565" opacity=".36"/></pattern></defs>' +
+    '<rect width="640" height="' + height + '" fill="url(#schematic-grid)"/>' + parts.join('') + '</svg>';
+}
+
+function partIcon(id) {
+  const icons = {
+    r: '<rect x="6" y="5" width="12" height="6" rx="1"/><path d="M1 8h5m12 0h5"/>',
+    r2: '<rect x="6" y="5" width="12" height="6" rx="1"/><path d="M1 8h5m12 0h5"/>',
+    c: '<path d="M1 8h8m6 0h8M9 2v12m6-12v12"/>',
+    n: '<rect x="4" y="3" width="15" height="10" rx="1"/><path d="M19 6h2v4h-2M7 8h4M9 6v4m4-2h3"/>',
+    f: '<rect x="5" y="4" width="14" height="8" rx="1"/><path d="M1 8h22"/>',
+    gate: '<path d="M2 4h5m-5 8h5m0-10v12h5a6 6 0 0 0 0-12zm11 6h4"/>',
+    cut: '<path d="M1 8h7m8 0h7M9 4l6 8m0-8-6 8"/>',
+    orient: '<path d="M1 8h7m8 0h7M8 3v10l8-5zm8 0v10"/>',
+  };
+  return icons[id] ? '<svg viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[id] + '</svg>' : '';
 }
 
 // ---------- level ----------
@@ -674,10 +902,15 @@ function load(i) {
 function render() {
   const lv = LEVELS[current];
   $('hint-box').hidden = true;
-  $('chip').textContent = `Level ${current + 1} of ${TOTAL}`;
+  $('chip').textContent = `Room ${String(current + 1).padStart(2, '0')} / ${TOTAL}`;
   $('title').textContent = lv.title;
   $('story').textContent = lv.story;
-  $('diagram').textContent = lv.diagram;
+  const currentMeter = lv.meter === 'current';
+  $('meter-title').textContent = currentMeter ? 'LED current' : 'Test reading';
+  $('meter-unit').textContent = currentMeter ? 'mA' : '';
+  $('gauge').hidden = !currentMeter;
+  $('scale').hidden = !currentMeter;
+  $('meter-note').hidden = !currentMeter;
 
   const box = $('controls');
   box.innerHTML = '';
@@ -730,7 +963,8 @@ function render() {
         const selected = o === values[c.id];
         b.setAttribute('aria-checked', selected ? 'true' : 'false');
         b.tabIndex = selected ? 0 : -1;
-        b.textContent = c.fmt ? c.fmt(o) : String(o);
+        b.innerHTML = partIcon(c.id);
+        b.append(document.createTextNode(c.fmt ? c.fmt(o) : String(o)));
         b.onclick = () => {
           values[c.id] = o;
           group.querySelectorAll('.choice').forEach(x => {
@@ -770,7 +1004,9 @@ function showIdle() {
   $('result-extra').textContent = '';
   $('lamp').className = 'lamp';
   $('lamp-label').textContent = 'Off';
+  $('door-state').textContent = 'Locked';
   $('door').classList.remove('open');
+  renderSchematic();
   $('readout').firstChild.textContent = '—';
   $('needle').style.left = '0%';
   $('next').hidden = true;
@@ -791,19 +1027,19 @@ function evaluate(show = false) {
   lamp.className = 'lamp' + (r.state === 'win' ? ' on' : r.state === 'burn' ? ' dead' : '');
   $('lamp-label').textContent = r.state === 'win' ? 'On, door open' : r.state === 'burn' ? 'Burned out' : 'Off';
   $('door').classList.toggle('open', r.state === 'win');
+  $('door-state').textContent = r.state === 'win' ? 'Open' : 'Locked';
+  renderSchematic(r.state);
   const mA = (r.extra || '').match(/([\d.]+)\s*mA/);
-  $('readout').firstChild.textContent = mA ? parseFloat(mA[1]).toFixed(1) : '—';
+  $('readout').firstChild.textContent = mA ? parseFloat(mA[1]).toFixed(1) : (r.extra || (r.state === 'win' ? 'Pass' : 'Fail'));
   $('needle').style.left = mA ? Math.min(100, (parseFloat(mA[1]) / 30) * 100) + '%' : '0%';
-  box.classList.remove('shake');
-  void box.offsetWidth;
-  if (r.state === 'burn') box.classList.add('shake');
+  
 
   const isLast = current + 1 >= TOTAL;
   if (r.state === 'win') {
     let changed = false;
     if (!solved.has(current)) { solved.add(current); changed = true; }
     if (current + 2 > unlocked) { unlocked = Math.min(TOTAL, current + 2); changed = true; }
-    if (changed) { saveProgress(); buildList(); }
+    if (changed) { saveProgress(); buildList(); syncArrows(); }
     $('next').hidden = isLast;
   } else {
     $('next').hidden = true;
@@ -814,7 +1050,7 @@ function isDark() {
   const t = document.documentElement.dataset.theme;
   return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
 }
-function syncTheme() { $('theme').textContent = isDark() ? '☀ Light' : '☾ Dark'; }
+function syncTheme() { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; }
 $('theme').onclick = () => {
   const next = isDark() ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
@@ -827,7 +1063,7 @@ $('next').onclick = () => load(current + 1);
 $('check').onclick = () => evaluate(true);
 $('hint-btn').onclick = () => {
   const box = $('hint-box');
-  box.textContent = '💡 ' + HINTS[current];
+  box.textContent = 'Hint: ' + HINTS[current];
   box.hidden = false;
 };
 
@@ -853,24 +1089,32 @@ load(Math.min(unlocked, TOTAL) - 1);
     }
   }
   function frame() {
+    raf = 0;
     ctx.clearRect(0, 0, w, h);
-    const base = isDark() ? 'rgba(57,255,136,' : 'rgba(12,125,79,';
+    const base = isDark() ? 'rgba(114,221,158,' : 'rgba(22,107,64,';
+    let active = false;
     for (const s of segs) {
       const d = Math.hypot((s.x1 + s.x2) / 2 - mouse.x, (s.y1 + s.y2) / 2 - mouse.y);
       if (d < 120) s.g = Math.min(1, s.g + (1 - d / 120) * 0.35);
-      s.g *= 0.94;
-      ctx.strokeStyle = base + (0.10 + s.g * 0.9) + ')';
+      s.g *= 0.88;
+      if (s.g > 0.015) active = true;
+      ctx.strokeStyle = base + (0.035 + s.g * 0.35) + ')';
       ctx.lineWidth = 1 + s.g * 1.5;
       ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
       if (s.g > 0.05) { ctx.fillStyle = base + s.g + ')'; ctx.fillRect(s.x2 - 2, s.y2 - 2, 4, 4); }
     }
-    if (!reduce) raf = requestAnimationFrame(frame);
+    mouse.x = -9999; mouse.y = -9999;
+    if (!reduce && active && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function start() { cancelAnimationFrame(raf); frame(); }
-  addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  addEventListener('pointermove', (e) => {
+    if (reduce) return;
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    if (!raf) raf = requestAnimationFrame(frame);
+  });
   addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
   addEventListener('resize', () => { build(); start(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else start(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
   build(); start();
 })();
 
