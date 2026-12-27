@@ -463,6 +463,26 @@ h2.title { font: 600 clamp(28px, 4vw, 36px)/1.12 var(--display); letter-spacing:
   .choice { min-height: 60px; padding: 3px 5px; }
 }
 
+
+/* Maintenance log: quiet rows, numbered entries and a single current marker. */
+.side-title { color: var(--secondary); font: 500 13px/1.4 var(--mono); letter-spacing: 0; }
+.side-head { padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+#levels { gap: 0; }
+#levels button { min-height: 36px; padding: 4px 8px; gap: 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+#levels button[aria-current="true"] { background: var(--raised); color: var(--text); box-shadow: inset 2px 0 var(--accent); }
+#levels button:hover:not(:disabled):not([aria-current="true"]) { background: var(--label-bg); }
+#levels .dot { width: 24px; color: var(--muted); font-weight: 400; }
+#levels .dot.solved { color: var(--accent); }
+#levels .dot.solved::after { content: "✓"; position: absolute; right: -5px; top: 0; color: var(--accent); font-size: 9px; }
+#levels .level-lock { opacity: .55; }
+.stage > button.btn.icon, #side-toggle { border-color: transparent; background: transparent; box-shadow: none; font-size: 16px; color: var(--secondary); }
+.stage > button.btn.icon:hover:not(:disabled), #side-toggle:hover { border-color: var(--line); color: var(--text); }
+@media (max-width: 760px) {
+  .side-head { padding-bottom: 0; border-bottom: 0; }
+  #levels { gap: 4px; }
+  #levels button { min-height: 44px; padding: 4px 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -492,7 +512,7 @@ h2.title { font: 600 clamp(28px, 4vw, 36px)/1.12 var(--display); letter-spacing:
 <div class="layout" id="layout">
 <aside class="side" aria-label="Level list">
   <div class="side-head">
-    <h2 class="side-title">Room index</h2>
+    <h2 class="side-title">Maintenance log</h2>
     <button class="btn icon" id="side-toggle" type="button" aria-expanded="true" aria-controls="levels" aria-label="Collapse level list">‹</button>
   </div>
   <ol id="levels" aria-label="Levels"></ol>
@@ -943,7 +963,7 @@ function buildList() {
     const dot = document.createElement('span');
     const isSolved = solved.has(i);
     dot.className = 'dot' + (isSolved ? ' solved' : i === current ? ' current' : '');
-    dot.textContent = isSolved ? '✓' : String(i + 1).padStart(2, '0');
+    dot.textContent = String(i + 1).padStart(2, '0');
     dot.setAttribute('aria-hidden', 'true');
     b.setAttribute('aria-label', `Room ${i + 1}: ${lv.title}${isSolved ? ', solved' : b.disabled ? ', locked' : ''}`);
 
