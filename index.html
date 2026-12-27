@@ -8,30 +8,30 @@
 <style>
 :root {
   color-scheme: dark;
-  --bg: #262623;
-  --side: #292a26;
-  --panel: #3f4038;
-  --raised: #484940;
-  --text: #f0ebd9;
-  --secondary: #d4cfbb;
-  --muted: #b9b5a4;
-  --accent: #a9cf9e;
-  --accent-ink: #18281b;
-  --line: #66665a;
-  --line-strong: #929182;
-  --edge: #22231f;
-  --highlight: #77786a;
-  --label-bg: #303229;
-  --amber: #e9bc70;
-  --red: #f39886;
-  --button-face: #c6bca0;
-  --button-ink: #24271f;
-  --board: #111b15;
-  --board-line: #65836a;
+  --bg: #182024;
+  --side: #202a2e;
+  --panel: #344046;
+  --raised: #405056;
+  --text: #dfe5de;
+  --secondary: #c5d1cd;
+  --muted: #aabbb7;
+  --accent: #8fc7a5;
+  --accent-ink: #152920;
+  --line: #64736f;
+  --line-strong: #91a29c;
+  --edge: #172126;
+  --highlight: #74847f;
+  --label-bg: #283639;
+  --amber: #d7ab68;
+  --red: #e9897d;
+  --button-face: #b8c9bb;
+  --button-ink: #172620;
+  --board: #132722;
+  --board-line: #628c7d;
   --board-ink: #e2e5ce;
   --board-muted: #c3cea9;
   --board-part: #272c25;
-  --board-accent: #88f2a8;
+  --board-accent: #92e2b5;
   --board-fault: #e97c64;
   --board-warn: #f3c66c;
   --mono: 'Consolas', 'Courier New', ui-monospace, monospace;
@@ -41,22 +41,22 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #bcb39e; --side: #d6ceb5; --panel: #e7dec4; --raised: #d3c9ae;
-  --text: #292c24; --secondary: #474b3e; --muted: #575b4c;
-  --accent: #205c38; --accent-ink: #fff;
-  --line: #a29a84; --line-strong: #756d5b; --edge: #7e7866; --highlight: #faf0d7;
-  --label-bg: #ccc2a6; --amber: #794a07; --red: #963225;
-  --button-face: #b2bda0; --button-ink: #18281b;
+  --bg: #b7c1bc; --side: #d0d9d2; --panel: #e2e9e1; --raised: #c4d0c7;
+  --text: #202e2b; --secondary: #354a43; --muted: #4c615a;
+  --accent: #215f4b; --accent-ink: #fff;
+  --line: #91a49b; --line-strong: #667e72; --edge: #667c73; --highlight: #f0f5ec;
+  --label-bg: #c5d3c9; --amber: #76500e; --red: #923b34;
+  --button-face: #b1c8bb; --button-ink: #152920;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --bg: #bcb39e; --side: #d6ceb5; --panel: #e7dec4; --raised: #d3c9ae;
-    --text: #292c24; --secondary: #474b3e; --muted: #575b4c;
-    --accent: #205c38; --accent-ink: #fff;
-    --line: #a29a84; --line-strong: #756d5b; --edge: #7e7866; --highlight: #faf0d7;
-    --label-bg: #ccc2a6; --amber: #794a07; --red: #963225;
-    --button-face: #b2bda0; --button-ink: #18281b;
+    --bg: #b7c1bc; --side: #d0d9d2; --panel: #e2e9e1; --raised: #c4d0c7;
+    --text: #202e2b; --secondary: #354a43; --muted: #4c615a;
+    --accent: #215f4b; --accent-ink: #fff;
+    --line: #91a49b; --line-strong: #667e72; --edge: #667c73; --highlight: #f0f5ec;
+    --label-bg: #c5d3c9; --amber: #76500e; --red: #923b34;
+    --button-face: #b1c8bb; --button-ink: #152920;
   }
 }
 * { box-sizing: border-box; }
@@ -1282,7 +1282,7 @@ function renderSchematic(state = 'idle') {
   diagram.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 -12 676 ${height+36}" role="img" aria-label="${escape(lv.diagram)}">
     <defs>
       <linearGradient id="pcb-surface" x1="0" y1="0" x2="0.9" y2="1">
-        <stop offset="0" stop-color="#28583b"/><stop offset=".45" stop-color="#1c4730"/><stop offset="1" stop-color="#143b26"/>
+        <stop offset="0" stop-color="#35685b"/><stop offset=".45" stop-color="#214b43"/><stop offset="1" stop-color="#153b35"/>
       </linearGradient>
       <linearGradient id="pcb-edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8d9e67"/><stop offset=".3" stop-color="#6e8350"/><stop offset="1" stop-color="#294c31"/></linearGradient>
       <linearGradient id="pcb-resistor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8d1a1"/><stop offset=".23" stop-color="#cdb27d"/><stop offset=".65" stop-color="#ba965d"/><stop offset="1" stop-color="#725834"/></linearGradient>
