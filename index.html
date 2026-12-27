@@ -294,7 +294,7 @@ input[type="range"] { accent-color: var(--accent); width: min(300px, 100%); }
       <span class="extra" id="result-extra"></span>
     </div>
 
-    <div class="hint" id="hint-box" hidden></div>
+    <div class="hint" id="hint-box" role="status" aria-live="polite" hidden></div>
 
     <div class="actions">
       <button class="btn primary" id="check" type="button">Check circuit</button>
@@ -686,6 +686,7 @@ function render() {
     wrap.className = 'control';
     const label = document.createElement('div');
     label.className = 'label';
+    label.id = `control-label-${c.id}`;
     label.textContent = c.label;
     wrap.appendChild(label);
 
@@ -694,6 +695,7 @@ function render() {
       sw.className = 'switch';
       const input = document.createElement('input');
       input.type = 'checkbox';
+      input.setAttribute('aria-labelledby', label.id);
       input.checked = values[c.id];
       input.onchange = () => { values[c.id] = input.checked; evaluate(); };
       const track = document.createElement('span');
@@ -709,6 +711,7 @@ function render() {
       const input = document.createElement('input');
       const out = document.createElement('span');
       out.className = 'slider-val';
+      input.setAttribute('aria-labelledby', label.id);
       input.type = 'range'; input.min = 0; input.max = 100; input.value = values[c.id];
       out.textContent = `${values[c.id]}%`;
       input.oninput = () => { values[c.id] = Number(input.value); out.textContent = `${input.value}%`; evaluate(); };
@@ -718,7 +721,7 @@ function render() {
       const group = document.createElement('div');
       group.className = 'choices';
       group.setAttribute('role', 'radiogroup');
-      group.setAttribute('aria-label', c.label);
+      group.setAttribute('aria-labelledby', label.id);
       c.options.forEach((o) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -726,14 +729,31 @@ function render() {
         b.setAttribute('role', 'radio');
         const selected = o === values[c.id];
         b.setAttribute('aria-checked', selected ? 'true' : 'false');
+        b.tabIndex = selected ? 0 : -1;
         b.textContent = c.fmt ? c.fmt(o) : String(o);
         b.onclick = () => {
           values[c.id] = o;
-          group.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-checked', 'false'));
+          group.querySelectorAll('.choice').forEach(x => {
+            x.setAttribute('aria-checked', 'false');
+            x.tabIndex = -1;
+          });
           b.setAttribute('aria-checked', 'true');
+          b.tabIndex = 0;
           evaluate();
         };
         group.appendChild(b);
+      });
+      group.addEventListener('keydown', e => {
+        const choices = [...group.querySelectorAll('[role="radio"]')];
+        const index = choices.indexOf(document.activeElement);
+        if (index < 0) return;
+        let next;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % choices.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (index - 1 + choices.length) % choices.length;
+        else return;
+        e.preventDefault();
+        choices[next].focus();
+        choices[next].click();
       });
       wrap.appendChild(group);
     }
